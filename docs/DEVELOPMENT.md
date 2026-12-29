@@ -33,18 +33,11 @@ need unequal-panel and real-page tests, not just a launcher screenshot.
 
 ## Commits and review
 
-- Use the existing project author identity. Stage only the intended files and
-  inspect `git diff --cached` and `git diff --check` before committing.
-- Every authored commit includes this trailer:
-
-  ```text
-  Co-authored-by: Codex <noreply@openai.com>
-  ```
-
+- Use the existing project author identity; do not add tool/vendor co-author
+  trailers by default. Stage only the intended files and inspect
+  `git diff --cached` and `git diff --check` before committing.
 - Keep related changes reviewable. Describe the concrete behavior changed and
   the validation actually performed; distinguish pending hardware checks.
-- For OS work that should wait for nightly CI, include `[skip ci]` in the commit
-  subject. The user explicitly allows local complete builds and device updates.
 - Do not rewrite published tags, force-push shared history, or replace release
   assets. A changed public binary needs a new version.
 - Preserve upstream licenses and attribution, including for code adapted into a
@@ -55,13 +48,14 @@ need unequal-panel and real-page tests, not just a launcher screenshot.
 
 | Repository | Validation | Release behavior |
 | --- | --- | --- |
-| `bananaos_duo` | Quick Checks on ordinary main pushes/PRs; local `make test` and image checks | Full firmware nightly at 00:00 UTC or manually; a manual run on a matching version tag publishes through CI |
+| `bananaos_duo` | Checks on manual workflow dispatch or as part of a manual Firmware run; local `make test` and image checks | Full firmware on manual Firmware dispatch; a manual run on a matching version tag publishes through CI |
 | `slopetanium` | Its own UI/core/installer tests | Small app releases through its own CI; independent writable self-update |
 | `gba-ds` fork | Rotation/pointer tests, cross-build and archive checks on PR/manual runs | `v*` tags build and publish installable Linux ZIPs and checksums through Actions |
 
 Do not infer firmware release publication from a tag push: its workflow is
-deliberately nightly/manual. Nightly branch artifacts are not public OTA releases.
-No public assets are manually uploaded from the local build machine.
+deliberately manual; pushing a tag does not start it. Manual main-branch artifacts
+are not public OTA releases. No public assets are manually uploaded from the
+local build machine.
 
 For the firmware, keep `VERSION`, board `RELEASE` and any release tag consistent.
 For GBA DS Duo, use four-number versions such as `1.6.1.1` and `1.6.1.2`, which

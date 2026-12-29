@@ -37,14 +37,14 @@ Lite. Read [docs/README.md](docs/README.md), especially
   locally built firmware/app ZIPs as public release assets or replace an existing
   published tag's files. Corresponding source archives are deliberate, not a
   duplicate of GitHub's automatic repository archive.
-- Firmware builds run nightly at 00:00 UTC / 03:00 Moscow, or by manual dispatch.
-  Do not add full firmware builds to normal pushes or tags. Local complete builds
-  may update the development handheld; another card is used for nightly testing.
-- When committing OS work without immediate CI, include `[skip ci]`. Keep the
-  actual release/version files consistent. Never rewrite published tags/history.
-- Every authored commit must include
-  `Co-authored-by: Codex <noreply@openai.com>`. Preserve upstream attribution and
-  the existing project author identity. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Firmware builds are started manually from the Firmware workflow. Do not add
+  full firmware builds or checks to pushes, pull requests or tags. Local complete
+  builds may update the development handheld; another card is used for testing.
+- Keep the actual release/version files consistent. Never rewrite published
+  tags/history.
+- Authored commits use the repository's configured author identity. Preserve
+  upstream attribution and do not add tool/vendor co-author trailers by default.
+  See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Run checks appropriate to the change. Build a complete firmware before
   installing OS changes; do not leave an untracked collection of live edits.
   After installation, verify the active components against the built image.

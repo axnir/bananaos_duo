@@ -30,11 +30,11 @@ If a source archive exceeds the release asset limit, it is split into numbered `
 
 ## Automation
 
-The **Checks** workflow runs on main pushes and pull requests: source reconstruction, real updater tests against file-backed slots, the upstream A/B regression tests, hardware-policy tests, launcher compilation and panel tests.
+The **Checks** workflow is started manually or called by the **Firmware** workflow: source reconstruction, real updater tests against file-backed slots, the upstream A/B regression tests, hardware-policy tests, launcher compilation and panel tests.
 
-The **Firmware** workflow runs nightly at **00:00 UTC / 03:00 Moscow**, or through **Run workflow**. Pushing commits or version tags does not start a full firmware build. Quick **Checks** still run on main pushes and pull requests.
+The **Firmware** workflow is started manually with **Run workflow**. Pushes, pull requests and version tags do not start checks or a full firmware build.
 
-Nightly builds use `main` and retain the complete image, update package, checksums and corresponding sources as the `duolite-firmware` Actions artifact for one day. These are test builds: they do not change the handheld's public release feed. Local builds may be installed on a development handheld; the nightly image can be tested independently on another card.
+A manual run on `main` retains the complete image, update package, checksums and corresponding sources as the `duolite-firmware` Actions artifact for one day. These are test builds: they do not change the handheld's public release feed. Local builds may be installed on a development handheld; a manually built test image can be tested independently on another card.
 
 After validating a version, manually run **Firmware** with its matching `v*` tag selected to publish the release. The tag must match `VERSION` and the board's `RELEASE`. That run performs the same build, image checks, tests, source collection and checksum verification, uploads assets to a draft, and only then publishes the complete release. Alpha tags produce prereleases. Existing releases retain their verified assets; a rebuild never replaces them.
 

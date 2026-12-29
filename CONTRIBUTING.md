@@ -19,8 +19,4 @@ Keep emulator/app integration in OS-managed helpers and immutable profiles. Avoi
 
 Run `make test` and the relevant host tests. Changes to the boot/update path require failure-path tests and hardware verification. Firmware release tags must match `VERSION` and the board's `RELEASE` file. Describe the behavior tested and any remaining limitations in the PR.
 
-Include `Co-authored-by: Codex <noreply@openai.com>` in every authored commit.
-Use `[skip ci]` for OS commits that should wait for nightly validation. Local
-complete firmware builds may update the development handheld; public assets are
-built and published only through GitHub Actions. Update the focused docs and
-[STATE.md](docs/STATE.md) when handing off verified work.
+Use the repository's configured author identity and preserve upstream attribution. Do not add tool/vendor co-author trailers by default. Run the relevant checks locally; GitHub Actions checks and firmware builds are started manually. Local complete firmware builds may update the development handheld; public assets are built and published only through manually dispatched GitHub Actions. Update the focused docs and [STATE.md](docs/STATE.md) when handing off verified work.

@@ -1,7 +1,5 @@
 name: Firmware
 on:
-  schedule:
-    - cron: '0 0 * * *'  # 03:00 Europe/Moscow
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,7 +46,7 @@ jobs:
         env:
           JOBS: '4'
         run: make release
-      - name: Upload nightly or manual-build artifacts
+      - name: Upload manual-build artifacts
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
