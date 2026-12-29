@@ -4,6 +4,15 @@ Last reviewed: **2026-11-24**. This file records a dated snapshot; check GitHub,
 the device and local manifests before assuming a build is installed or published.
 Stable project rules live in [AGENTS.md](../AGENTS.md), not in this snapshot.
 
+## v0.8.1 sync progress (2026-12-30, `sync/v0.8.1`)
+
+- BananaLinux pin is `c2d91a2ccc60c0635d1de1171a0ef874fece658b` (v0.8.1) on `Bananalinux/BananaLinux`; Buildroot stays `2026.02.3`. `VERSION`/`RELEASE` are still `0.1.0-alpha.61` (bump in stage 6). Commits through `44347a4` cover sync plan stages 1-4. `make clean-source && make prepare` applies all 7 patches with zero rejects.
+- Phase 5 partial work on this branch (not yet a completed stage 5):
+  - Fixed `post-build.sh` raw `cat` of upstream `systems.conf` + `systems-extra.conf`, which produced 5 duplicate sections (`3ds`, `psp`, `dreamcast`, `mastersystem`, `amstradcpc`) with upstream's Pocket Native (`run-3ds`) and RG DS Mali-only `run-easy` defaults first. That broke strict `configparser` in `check-image.py` and duplicated shelves. `merge-systems.py` now merges per section/key cleanly; defaults `ra_frontend = retroarch` (BananaFront is not built for Duo and its recipe uses `-mcpu=cortex-a55`).
+  - Extended `run-retroarch-duolite` (append-only, user `retroarch.cfg` untouched): applies `ra-coreopts` colour options, GBA shared save folder via `gba-seed`, `ra_vsync`/`ra_audio_latency`/`ra_scale` in temporary config, and surfaces `run-retroarch: error: ...` from `retroarch.log` on nonzero exit for `banana-ui`'s `game.log` display.
+- Verified on host: `make clean-source && make prepare` and every `Makefile` `test` recipe item pass in a Debian bookworm aarch64 Linux container (`tests/test-core-allowlist.py` added); `post-build.sh` plus `check-native-root.py` pass on a test target root with Duo runs preserved after merge.
+- Still pending for Phase 5/6: full Docker firmware build, binary/ISA check on built cores, on-device emulator validation of the 19 enabled cores, and any new 2D core enablement. `dosbox-pure` stays disabled (its recipe forces `-mcpu=cortex-a55`); Game & Watch stays disabled (P2 metadata/cover bug); Pocket Native and Peel 3DS are not used to replace Citra.
+
 ## Versions and repositories
 
 | Item | Verified state |

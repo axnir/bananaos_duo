@@ -189,6 +189,7 @@ power = config('etc/banana/bananad.conf')
 assert power['led_mode'] == 'charging' and power['fan_profile'] == 'auto'
 assert power['poweroff_after_sleep_minutes'] == '30'
 assert config('etc/banana/settings.conf')['nds_emulator'] == 'bananads'
+assert config('etc/banana/settings.conf')['ra_frontend'] == 'retroarch'
 assert config('etc/banana/settings.conf')['ssh'] == 'on'
 assert config('etc/banana/settings.conf')['bluetooth'] == 'off'
 assert b'blacklist hci_uart' in cat('etc/modprobe.d/duolite-bluetooth.conf')
@@ -212,7 +213,7 @@ for core in ['gpsp','mgba','gambatte','fceumm','banananes','snes9x','picodrive',
 print('Native ARM64 emulator cores present')
 
 import configparser
-systems = configparser.ConfigParser(interpolation=None)
+systems = configparser.ConfigParser(interpolation=None, strict=True)
 systems.read_string(cat('etc/banana/systems.conf').decode())
 for system, core in [('3ds','citra'), ('psp','ppsspp'), ('dreamcast','flycast'),
                      ('mastersystem','genesis_plus_gx'), ('mame','mame2003_plus'),

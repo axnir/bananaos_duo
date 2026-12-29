@@ -17,6 +17,7 @@ test: prepare
 	python3 tests/test-prepare.py
 	python3 tests/test-update.py
 	python3 tests/test-emulator-settings.py
+	python3 tests/test-core-allowlist.py
 	python3 tests/test-slopetanium.py
 	python3 tests/test-touch.py
 	bash build/source/ui/tests/update-apply.sh

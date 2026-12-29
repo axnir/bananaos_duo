@@ -19,7 +19,8 @@ rm -rf "$T/usr/share/banana/apps/store"
 rm -f "$T/usr/bin/rocknixds-store-ui" "$T/usr/libexec/banana/run-store" "$T/usr/bin/slopetanium-ui"
 cp "$HERE/../../../tools/duolite/duolite-nearest.frag" "$T/usr/share/banana/duolite/"
 cp "$HERE/retroarch.cfg" "$T/usr/share/banana/duolite/retroarch.cfg"
-cat "$HERE/../../../system/rootfs/etc/banana/systems.conf" "$HERE/systems-extra.conf" > "$T/etc/banana/systems.conf"
+python3 "$HERE/../../../tools/duolite/merge-systems.py" \
+    "$T/etc/banana/systems.conf" "$HERE/systems-extra.conf" "$T/etc/banana/systems.conf"
 mkdir -p "$T/usr/share/libretro/autoconfig/sdl2"
 cp "$HERE/retroid-sdl2.cfg" "$T/usr/share/libretro/autoconfig/sdl2/retroid-duolite.cfg"
 if [ -f "$T/usr/bin/retroarch" ]; then
@@ -67,6 +68,8 @@ ln -sfn ../run/resolv.conf "$T/etc/resolv.conf"
 # Initial native image uses the emulator display path already tested on Duo Lite.
 sed -i 's/^ssh *=.*/ssh = on/' "$T/etc/banana/settings.conf"
 sed -i 's/^nds_emulator *=.*/nds_emulator = bananads/' "$T/etc/banana/settings.conf"
+# BananaFront is not built for Duo Lite; its settings route through run-bananafront rather than Duo KMS.
+sed -i 's/^ra_frontend *=.*/ra_frontend = retroarch/' "$T/etc/banana/settings.conf"
 python3 "$HERE/../../../tools/duolite/check-native-root.py" "$T"
 
 # Preserve attribution for the original BananaOS in-game menu renderer.
