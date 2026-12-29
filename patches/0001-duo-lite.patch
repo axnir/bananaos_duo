@@ -530,10 +530,10 @@ index 3bfcd2cc..04d85eac 100644
  			if (!(pfds[i].revents & POLLIN)) continue;
  			in.read(fds[i], [&](const InputEvent &ev) {
 diff --git a/system/bananad/bananad.c b/system/bananad/bananad.c
-index 05ef55a4..8c9a287c 100644
+index ec0e7682..242a2642 100644
 --- a/system/bananad/bananad.c
 +++ b/system/bananad/bananad.c
-@@ -81,6 +81,10 @@ static struct {
+@@ -84,6 +84,10 @@ static struct {
  	int recorder;			/* the flight recorder (Developer options): everything bananad sees, written to banana/logs/sessions */
  } cfg = { "auto", 5, 8, 10, 1, 2000, 3, "deep", 128, 20, 5, 1, 4, 5, 2, 30, 12, 0, 0 };
  
@@ -544,7 +544,7 @@ index 05ef55a4..8c9a287c 100644
  static int devfd[MAXDEV], ndev;
  static void leds_update(void);
  static void audio_route(void);
-@@ -149,6 +153,9 @@ static void load_conf(const char *path)
+@@ -158,6 +162,9 @@ static void load_conf(const char *path)
  		else if (!strcmp(k, "power_long_ms")) cfg.power_long_ms = atoi(v);
  		else if (!strcmp(k, "battery_shutdown_percent")) cfg.battery_off_pct = atoi(v);
  		else if (!strcmp(k, "mem_sleep")) snprintf(cfg.mem_sleep, sizeof cfg.mem_sleep, "%s", v);
@@ -554,7 +554,7 @@ index 05ef55a4..8c9a287c 100644
  		else if (!strcmp(k, "led_brightness")) cfg.led_brightness = atoi(v);
  		else if (!strcmp(k, "led_low_percent")) cfg.led_low = atoi(v);
  		else if (!strcmp(k, "led_critical_percent")) cfg.led_critical = atoi(v);
-@@ -210,6 +217,50 @@ static void read_str(const char *path, char *out, size_t n)
+@@ -227,6 +234,50 @@ static void read_str(const char *path, char *out, size_t n)
  	fclose(f);
  }
  
@@ -605,7 +605,7 @@ index 05ef55a4..8c9a287c 100644
  /* fork + exec, no shell; waits */
  static int run(char *const argv[])
  {
-@@ -328,17 +379,19 @@ static void read_lid(void)
+@@ -368,17 +419,19 @@ static void read_lid(void)
  }
  
  /* the headphone jack's state as the kernel has it (the codec's jack is an input device with a switch) */
@@ -624,10 +624,10 @@ index 05ef55a4..8c9a287c 100644
  
 +static int headphones_in(void) { return jack_in(SW_HEADPHONE_INSERT); }
 +
- static void drain_inputs(void)
+ static int drain_inputs(void)
  {
- 	struct input_event ev[64];
-@@ -640,6 +693,7 @@ static int battery_capacity(void)
+ 	int saw_power = 0;
+@@ -781,6 +834,7 @@ static int battery_capacity(void)
  	int r = -1;
  	while (r < 0 && (e = readdir(d))) {
  		if (e->d_name[0] == '.') continue;
@@ -635,7 +635,7 @@ index 05ef55a4..8c9a287c 100644
  		char p[320], t[32];
  		snprintf(p, sizeof p, "/sys/class/power_supply/%s/type", e->d_name);
  		read_str(p, t, sizeof t);
-@@ -1105,12 +1159,13 @@ static void audio_find_cards(void)
+@@ -1462,12 +1516,13 @@ static void audio_find_cards(void)
  		int n;
  		if (sscanf(ln, " %d [", &n) != 1) continue;
  		for (char *c = ln; *c; c++) *c = (char)tolower((unsigned char)*c);
@@ -651,7 +651,7 @@ index 05ef55a4..8c9a287c 100644
  		FILE *g = fopen("/proc/asound/cards", "r");
  		char ln[256];
  		int n;
-@@ -1127,10 +1182,18 @@ static void audio_route(void)
+@@ -1484,10 +1539,18 @@ static void audio_route(void)
  	 * only the jack), so a game plays on at its pace, through a real device's clock, and nothing comes out loud */
  	int hold = !bt && access(BT_AUDIO_DIR "/hold", F_OK) == 0;
  	card_play = card_speaker >= 0 && !headphones && !hold ? card_speaker : card_codec;
@@ -671,7 +671,7 @@ index 05ef55a4..8c9a287c 100644
  		char c[16];
  		snprintf(c, sizeof c, "%d", card_codec);
  		char *argv[] = { "amixer", "-q", "-c", c, "cset", "name=Internal Speakers Switch", headphones || hold ? "off" : "on", NULL };
-@@ -1157,16 +1220,19 @@ static void audio_route(void)
+@@ -1514,16 +1577,19 @@ static void audio_route(void)
  	 * path in the config, so a program with its own libasound (a port's, whose plugin folder may be elsewhere) finds
  	 * it too instead of failing to open the speakers. */
  	static const char eq_lib[] = "/usr/lib/alsa-lib/libasound_module_pcm_banana_eq.so";
@@ -694,7 +694,7 @@ index 05ef55a4..8c9a287c 100644
  	else
  		snprintf(play, sizeof play, "\"null\"");
  	if (card_codec >= 0)
-@@ -1174,7 +1240,7 @@ static void audio_route(void)
+@@ -1531,7 +1597,7 @@ static void audio_route(void)
  		 * where the microphone is, as it is. The plug's own way is the two channels' average: half the level when the
  		 * right one is silent, and nothing at all when it is the left one's mirror, as a differential input's can
  		 * be: "the game only hears me when I shout", #14) */
@@ -703,7 +703,7 @@ index 05ef55a4..8c9a287c 100644
  	else
  		snprintf(cap, sizeof cap, "\"null\"");
  	const char *where = bt ? "Bluetooth headphones" : hold ? "nowhere: Bluetooth headphones being called back"
-@@ -1203,7 +1269,7 @@ static void audio_route(void)
+@@ -1560,7 +1626,7 @@ static void audio_route(void)
  	f = fopen("/run/banana/mixer.new", "w");
  	if (f) {
  		if (bt) fprintf(f, "bluealsa %s\n", bt_pcm);	/* (the volume script: the headphones' own volume) */
@@ -712,7 +712,7 @@ index 05ef55a4..8c9a287c 100644
  		fclose(f);
  		rename("/run/banana/mixer.new", "/run/banana/mixer");
  	}
-@@ -1224,6 +1290,7 @@ static void audio_setup(void)
+@@ -1581,6 +1647,7 @@ static void audio_setup(void)
  {
  	audio_find_cards();
  	if (card_codec < 0) { audio_route(); return; }	/* no sound card at all (QEMU): nothing to set */
@@ -720,7 +720,7 @@ index 05ef55a4..8c9a287c 100644
  	char c[16];
  	snprintf(c, sizeof c, "%d", card_codec);
  	/* the rk817's output path: HP drives both its jack and (on the RG DS) the speaker amplifier */
-@@ -1292,6 +1359,7 @@ static void sound_poll(void)
+@@ -1649,6 +1716,7 @@ static void sound_poll(void)
  	sound_child = 0;
  	sound_ready = 1;
  	audio_find_cards();
@@ -728,7 +728,7 @@ index 05ef55a4..8c9a287c 100644
  	audio_route();
  	boot_mark("bananad: sound ready");
  	for (; volume_pending > 0; volume_pending--) volume(1);
-@@ -1551,6 +1619,7 @@ static int battery_state(char *name, size_t n, int *pct, int *charging)
+@@ -1908,6 +1976,7 @@ static int battery_state(char *name, size_t n, int *pct, int *charging)
  	int found = 0;
  	while (!found && (e = readdir(d))) {
  		if (e->d_name[0] == '.') continue;
@@ -736,7 +736,7 @@ index 05ef55a4..8c9a287c 100644
  		char p[320], s[32];
  		snprintf(p, sizeof p, "/sys/class/power_supply/%s/type", e->d_name);
  		read_str(p, s, sizeof s);
-@@ -1593,6 +1662,36 @@ int leds_last = -2;	/* the upper LED's state as last set; -2: set it again */
+@@ -1950,6 +2019,36 @@ int leds_last = -2;	/* the upper LED's state as last set; -2: set it again */
  static int amber_last = -2;	/* the charging LED's, the same way */
  static void leds_update(void)
  {
@@ -773,7 +773,7 @@ index 05ef55a4..8c9a287c 100644
  	static char green[300], red[300], amber[300];
  	static int looked;
  	int last = leds_last;
-@@ -1913,6 +2012,10 @@ static void handle(const struct input_event *e)
+@@ -2303,6 +2402,10 @@ static void handle(const struct input_event *e)
  		if (headphones != e->value) { headphones = e->value; if (!sound_child) audio_route(); }	/* (else sound_poll routes) */
  		return;
  	}
@@ -784,7 +784,7 @@ index 05ef55a4..8c9a287c 100644
  	if (e->type != EV_KEY) return;
  	/* a volume key held down: the kernel's autorepeat (gpio-keys-volume's), a step every 150 ms so the level card keeps
  	 * up; every other key's repeats mean nothing here */
-@@ -1950,6 +2053,7 @@ static int battery_discharging_pct(void)
+@@ -2356,6 +2459,7 @@ static int battery_discharging_pct(void)
  	int r = -1;
  	while ((e = readdir(d))) {
  		if (e->d_name[0] == '.') continue;
@@ -792,7 +792,7 @@ index 05ef55a4..8c9a287c 100644
  		char p[320], s[32];
  		snprintf(p, sizeof p, "/sys/class/power_supply/%s/type", e->d_name);
  		read_str(p, s, sizeof s);
-@@ -2049,10 +2153,16 @@ int main(int argc, char **argv)
+@@ -2459,11 +2563,17 @@ int main(int argc, char **argv)
  {
  	(void)argc; (void)argv;
  	openlog("bananad", LOG_PID, LOG_DAEMON);
@@ -801,6 +801,7 @@ index 05ef55a4..8c9a287c 100644
 +	duolite = !strcmp(board, "duolite");
 +	if (duolite) { BL[0] = "backlight"; BL[1] = "serial0-0"; }
  	test_lid = getenv("BANANAD_TEST_LID");
+ 	test_keys = getenv("BANANAD_TEST_KEYS");
  	load_conf("/etc/banana/bananad.conf");
  	load_conf("/data/banana/bananad.conf");
  	load_timezone();
@@ -809,7 +810,7 @@ index 05ef55a4..8c9a287c 100644
  	/* the LEDs at the user's level first: everything below (the inputs, alsactl, the mixer, the second card) takes a
  	 * while, and the power LED is the first sign the handheld is starting (U-Boot lit it, the kernel kept it on) */
  	leds_update();
-@@ -2117,6 +2227,7 @@ int main(int argc, char **argv)
+@@ -2533,6 +2643,7 @@ int main(int argc, char **argv)
  		 * so the idle sleep, or the lid's, comes once it is over */
  		int awake = pid_of("/run/banana/awake.pid") != 0 || pid_of("/run/banana/files.pid") != 0 || transfer_hold();
  		if (awake && wait > 5) wait = 5;
@@ -817,7 +818,7 @@ index 05ef55a4..8c9a287c 100644
  		/* (only deadlines still ahead: one already passed was acted on after the last poll, or is held back by what
  		 * the action checks (the charger, the lid, no backlight) and a uevent or an input event brings it back; counted
  		 * here it spun this loop every 20 ms, on the charger for as long as the menu sat idle) */
-@@ -2132,6 +2243,7 @@ int main(int argc, char **argv)
+@@ -2548,6 +2659,7 @@ int main(int argc, char **argv)
  		if ((save_volume_at > 0 || save_backlight_at > 0) && wait > 0.5) wait = 0.5;
  		if (power_down && wait > 0.1) wait = 0.1;
  		if (recst.on && sel_down && !sel_marked && wait > 0.1) wait = 0.1;	/* (Select held: the marker at 2 s) */
@@ -825,8 +826,8 @@ index 05ef55a4..8c9a287c 100644
  		if (sound_child > 0 && wait > 0.05) wait = 0.05;	/* the sound's setup running: its end looked for (the first second or so) */
  		if (lid_sleep_at > 0) { double d = lid_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
  		if (menu_sleep_at > 0) { double d = menu_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
-@@ -2141,6 +2253,11 @@ int main(int argc, char **argv)
- 		in_poll = 0;
+@@ -2566,6 +2678,11 @@ int main(int argc, char **argv)
+ 		sigprocmask(SIG_SETMASK, &sigs_before, NULL);
  		double now = mono();
  		sound_poll();
 +		if (duolite && !rumble_applied) rumble_apply();
@@ -837,7 +838,7 @@ index 05ef55a4..8c9a287c 100644
  		if (stopping) {	/* a restart or a turn-off from the menu, an update: banana-ui's last events, then the card's copy */
  			if (rs_at >= 0) rec_sock_read(recsock);
  			rec("bananad", "stopped (the handheld restarts or turns off)");
-@@ -2157,6 +2274,9 @@ int main(int argc, char **argv)
+@@ -2582,6 +2699,9 @@ int main(int argc, char **argv)
  			save_volume_at = mono() + 2;	/* the settings screen may have set the volume: keep it as the keys' is kept */
  			leds_last = -2;
  			leds_update();
@@ -847,7 +848,7 @@ index 05ef55a4..8c9a287c 100644
  			say("settings read again: lid %s, auto-sleep %g min, LEDs %d", cfg.lid_sleep ? "sleeps" : "ignored", cfg.autosleep_min, cfg.led_brightness);
  			/* the menu's Power > Sleep: the same sleep as a press of the power button, half a second on */
  			if (unlink("/run/banana/sleep-now") == 0) { menu_sleep_at = mono() + 0.5; say("the menu asked for a sleep"); }
-@@ -2186,6 +2306,7 @@ int main(int argc, char **argv)
+@@ -2611,6 +2731,7 @@ int main(int argc, char **argv)
  			if (inputs) {
  				usleep(200000);	/* udev/mdev sets the node's permissions */
  				open_inputs();
@@ -891,7 +892,7 @@ index c4d4f4b5..0f89f8c6 100755
  # one at a time: the lid shut again within a second of a wake ran this pre beside the wake's post (still loading the
  # driver, wpa_supplicant not started yet), so pre found no wpa.pid, left Wi-Fi marked off, and the next wake didn't
 diff --git a/system/rootfs/etc/init.d/rcK b/system/rootfs/etc/init.d/rcK
-index 3db0e80c..cd104b6b 100755
+index aa20aacb..b1642507 100755
 --- a/system/rootfs/etc/init.d/rcK
 +++ b/system/rootfs/etc/init.d/rcK
 @@ -4,6 +4,15 @@
@@ -908,9 +909,9 @@ index 3db0e80c..cd104b6b 100755
 +    NETWORK_PID=$!
 +fi
  # the game's process group first (banana-ui starts each game in its own session; a poweroff over SSH reaches
- # BananaDS, SuperDrastic and the ports too, and they write their saves), then the menu; waited for until they are
- # gone, up to 3 s, instead of a second whatever happened
-@@ -24,10 +33,15 @@ done
+ # BananaDS, SuperDrastic and the ports too, and they write their saves), then the menu and the home server's sync
+ # (which leaves at once, once a save it is placing is in place and recorded); waited for until they are gone, up to
+@@ -45,10 +54,15 @@ i=0; while [ $i -lt 100 ] && pidof banana-sync >/dev/null; do sleep 0.1; i=$((i
  # the unmount, the last half-minute of a recording was lost at every restart)
  killall bananad 2>/dev/null
  for i in 1 2 3 4 5 6 7 8 9 10; do pidof bananad >/dev/null || break; sleep 0.1; done
@@ -929,7 +930,7 @@ index 3db0e80c..cd104b6b 100755
  hwclock -w 2>/dev/null
  # the panels' brightness as it is now, for bananad to restore at the next boot ("<top> <bottom>" in thousandths): only
  # the settings rows, F + volume and the DS emulators' menus wrote the file, so a level set any other way (or set a moment
-@@ -49,7 +63,18 @@ else
+@@ -70,7 +84,18 @@ else
      [ -n "$t" ] || t=$b; [ -n "$b" ] || b=$t
      [ -n "$t" ] && [ "$t $b" != "$old_t $old_b" ] && echo "$t $b" > /data/banana/backlight
  fi
@@ -1051,13 +1052,13 @@ index e83986a5..15ea1ce0 100755
      # the adapter on the bus (AutoEnable powers it; the firmware download takes a second or two)
      for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do timeout 2 bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && break; sleep 0.25; done
 diff --git a/system/rootfs/usr/libexec/banana/one-panel b/system/rootfs/usr/libexec/banana/one-panel
-index a0a5f7eb..2fdc266e 100644
+index 7d69cb24..43b1dbb7 100644
 --- a/system/rootfs/usr/libexec/banana/one-panel
 +++ b/system/rootfs/usr/libexec/banana/one-panel
-@@ -6,6 +6,13 @@
+@@ -8,6 +8,13 @@
  ONE_PANEL_BL=
  one_panel_dark() {
-     local DT=/proc/device-tree DSI PH b
+     local DT=/proc/device-tree DSI CONN PH b
 +    if [ "$(cat /etc/banana/board 2>/dev/null)" = duolite ]; then
 +        case $1 in top) ONE_PANEL_BL=/sys/class/backlight/serial0-0 ;; *) ONE_PANEL_BL=/sys/class/backlight/backlight ;; esac
 +        [ -w "$ONE_PANEL_BL/bl_power" ] || { ONE_PANEL_BL=; return 0; }
@@ -1065,7 +1066,7 @@ index a0a5f7eb..2fdc266e 100644
 +        echo "$ONE_PANEL_BL" > /run/banana/panel-off
 +        return 0
 +    fi
-     case $1 in top) DSI=fe060000 ;; *) DSI=fe070000 ;; esac
+     case $1 in top) DSI=fe060000 CONN=DSI-1 ;; *) DSI=fe070000 CONN=DSI-2 ;; esac
      PH=$(od -An -tx1 $DT/dsi@$DSI/panel@0/backlight 2>/dev/null | tr -d ' \n')
      ONE_PANEL_BL=
 diff --git a/system/rootfs/usr/libexec/banana/run-activity b/system/rootfs/usr/libexec/banana/run-activity
@@ -1137,10 +1138,10 @@ index de1fe5bd..cbbccf7b 100755
  bananads) exec /usr/libexec/banana/run-bananads "$1" ;;
  *) exec /usr/libexec/banana/run-drastic "$1" ;;
 diff --git a/system/rootfs/usr/libexec/banana/run-port b/system/rootfs/usr/libexec/banana/run-port
-index 8261c9ab..decfe027 100755
+index ff3ed4c1..76b61d77 100755
 --- a/system/rootfs/usr/libexec/banana/run-port
 +++ b/system/rootfs/usr/libexec/banana/run-port
-@@ -9,7 +9,7 @@ P=/data/roms/ports
+@@ -45,7 +45,7 @@ unset BANANA_PORT_NS
  # BananaOS's hook for ports (mod_<CFW_NAME>.txt, sourced by each port's script): the pad's GUID for get_controls,
  # without which every port quit at once ("Argument list too long"). Put back each time: PortMaster updates itself.
  M=/usr/share/banana/portmaster/mod_BananaOS.txt
@@ -1148,8 +1149,8 @@ index 8261c9ab..decfe027 100755
 +if [ "$(cat /etc/banana/board 2>/dev/null)" != duolite ] && [ -d $P/PortMaster ] && ! cmp -s $M $P/PortMaster/mod_BananaOS.txt; then
      cat $M > $P/PortMaster/mod_BananaOS.txt && echo "mod_BananaOS.txt put in PortMaster's folder"
  fi
- export HOME=/data/home XDG_DATA_HOME=/data/home/.local/share XDG_CONFIG_HOME=/data/home/.config XDG_RUNTIME_DIR=/run
-@@ -23,6 +23,16 @@ export PYSDL2_DLL_PATH=/usr/lib
+ # Programs ports call that the system lacks, stand-ins for them, last on PATH: zip (GameMaker ports pack the game's
+@@ -62,6 +62,16 @@ export PYSDL2_DLL_PATH=/usr/lib
  # default), so the menu's SDL fell back to the offscreen driver and drew nowhere: a black screen. Master is taken when
  # the window is made, once the splash has gone.
  export SDL_KMSDRM_REQUIRE_DRM_MASTER=0
@@ -1164,8 +1165,8 @@ index 8261c9ab..decfe027 100755
 +    export MESA_SHADER_CACHE_DIR=/data/home/.cache/mesa_shader_cache
 +fi
  . /usr/libexec/banana/one-panel
- one_panel_dark top
- cd "$(dirname "$1")"
+ # (a port with a second screen, AM2R's map with gmloader-next's dual-screen plugin, drew on a dark panel)
+ one_panel_dark top follow
 diff --git a/system/rootfs/usr/libexec/banana/run-ps1 b/system/rootfs/usr/libexec/banana/run-ps1
 index b02c6016..924f0300 100755
 --- a/system/rootfs/usr/libexec/banana/run-ps1
@@ -1181,20 +1182,20 @@ index b02c6016..924f0300 100755
  C=PCSX-ReARMed
  mkdir -p "$R/config/$C"
 diff --git a/system/rootfs/usr/libexec/banana/run-retroarch b/system/rootfs/usr/libexec/banana/run-retroarch
-index 155edc6f..b3dca18b 100755
+index 81b8f850..2f4f1156 100755
 --- a/system/rootfs/usr/libexec/banana/run-retroarch
 +++ b/system/rootfs/usr/libexec/banana/run-retroarch
-@@ -43,6 +43,10 @@ if [ -n "$BANANA_SYSTEM" ]; then
-     done
- fi
- [ -f "$CORE" ] || { echo "no core $1" >&2; exit 1; }
-+# Native unequal panels use the OS KMS profile, without rewriting the card's RetroArch configuration.
-+if [ "$(cat /etc/banana/board 2>/dev/null)" = duolite ]; then
-+    exec /usr/libexec/banana/run-retroarch-duolite "$CORE" "$2"
-+fi
- # the core that really runs, in banana-ui's log (its "starting" line names systems.conf's)
- c=${CORE##*/}; c=${c%_libretro.so}
- [ "$c" != "$1" ] && echo "run-retroarch: core $c (Settings > Other systems), not $1" >&2 || echo "run-retroarch: core $c" >&2
+@@ -98,6 +98,10 @@ if [ $MENU = 1 ]; then
+     echo "run-retroarch: RetroArch's menu, no game" >&2
+ else
+     [ -f "$CORE" ] || { echo "no core $1" >&2; exit 1; }
++    # Native unequal panels use the OS KMS profile, without rewriting the card's RetroArch configuration.
++    if [ "$(cat /etc/banana/board 2>/dev/null)" = duolite ]; then
++        exec /usr/libexec/banana/run-retroarch-duolite "$CORE" "$2"
++    fi
+     # the system page's looks that are the core's own options (Colour correction, Game Boy palette): into its options file
+     [ -n "$BANANA_SYSTEM" ] && /usr/libexec/banana/ra-coreopts "$BANANA_SYSTEM" "$CORE" "$2"
+     # the core that really runs, in banana-ui's log (its "starting" line names systems.conf's)
 diff --git a/system/rootfs/usr/libexec/banana/run-store b/system/rootfs/usr/libexec/banana/run-store
 index b069c851..be7490be 100755
 --- a/system/rootfs/usr/libexec/banana/run-store
@@ -1214,27 +1215,25 @@ index b069c851..be7490be 100755
 +fi
  exec /usr/bin/rocknixds-store-ui --backend kms
 diff --git a/system/rootfs/usr/libexec/banana/ssh b/system/rootfs/usr/libexec/banana/ssh
-index 12f1aaed..c4ef6d8b 100755
+index ac39fec6..372797e8 100755
 --- a/system/rootfs/usr/libexec/banana/ssh
 +++ b/system/rootfs/usr/libexec/banana/ssh
-@@ -14,7 +14,11 @@ up)
-     cp $D/authorized_keys $R/authorized_keys
-     chmod 600 $R/authorized_keys
-     [ -s $D/host_key_ed25519 ] || dropbearkey -t ed25519 -f $D/host_key_ed25519 >/dev/null 2>&1 || exit 1
--    dropbear -s -r $D/host_key_ed25519 -P /run/banana/dropbear.pid
-+    if [ "$(cat /etc/banana/board 2>/dev/null)" = duolite ]; then
-+        dropbear -r $D/host_key_ed25519 -P /run/banana/dropbear.pid
-+    else
-+        dropbear -s -r $D/host_key_ed25519 -P /run/banana/dropbear.pid
+@@ -54,7 +54,9 @@ sync() {
+     # -j -k: no port forwarding (the share's name and password, banana and linux at first, would have made the handheld
+     # a way into the network around it). -s: no password logins at all while the share's SFTP is off
+     opts="-j -k"
+-    case $want in *s) ;; *) opts="$opts -s" ;; esac
++    if [ "$(cat /etc/banana/board 2>/dev/null)" != duolite ]; then
++        case $want in *s) ;; *) opts="$opts -s" ;; esac
 +    fi
-     ;;
- down)
-     [ -f /run/banana/dropbear.pid ] && kill $(cat /run/banana/dropbear.pid) 2>/dev/null
+     dropbear $opts -r $D/host_key_ed25519 -P $PID || return 1
+     echo "$want" > $MODE
+ }
 diff --git a/system/rootfs/usr/libexec/banana/update b/system/rootfs/usr/libexec/banana/update
-index 07f534f3..fe84d22b 100755
+index 7087a97d..8c16e64e 100755
 --- a/system/rootfs/usr/libexec/banana/update
 +++ b/system/rootfs/usr/libexec/banana/update
-@@ -50,6 +50,13 @@ BETA=$UPDATES/.beta
+@@ -58,6 +58,13 @@ BETA=$UPDATES/.beta
  CHOSEN=$UPDATES/.channel      # "github": the beta channel turned off with its password kept
  CHANNEL=github; SRC=GitHub
  [ -s "$BETA" ] && [ "$(cat $CHOSEN 2>/dev/null)" != github ] && { CHANNEL=beta; SRC="the beta server"; FEED=$BETA_FEED; }
@@ -1248,7 +1247,7 @@ index 07f534f3..fe84d22b 100755
  PARTIAL=$UPDATES/.partial
  DL=$RUN/update-download
  other() { [ "$1" = a ] && echo b || echo a; }
-@@ -143,6 +150,12 @@ net_error() {
+@@ -256,6 +263,12 @@ net_error() {
      esac
  }
  
@@ -1261,7 +1260,7 @@ index 07f534f3..fe84d22b 100755
  case $1 in
  list)
      mkdir -p $UPDATES 2>/dev/null
-@@ -154,6 +167,7 @@ list)
+@@ -267,6 +280,7 @@ list)
          rgds-plus-*) b=rgds-plus; v=${n#rgds-plus-} ;;
          universal-*) b=universal; v=${n#universal-} ;;
          rgds-*) b=rgds; v=${n#rgds-} ;;
@@ -1269,24 +1268,24 @@ index 07f534f3..fe84d22b 100755
          *) b=?; v=$n ;;
          esac
          printf '%s\t%s\t%s\n' "$p" "$v" "$b"
-@@ -168,6 +182,8 @@ status)
- switch)
+@@ -282,6 +296,8 @@ switch)
      install_lock
+     one_card
      to=${2:-$(other $SLOT)}
 +    case $to in a|b) ;; *) fail "invalid slot: $to" ;; esac
 +    if [ "$BOARD" = duolite ]; then duolite_guard; duolite_prepare "$(other "$to")"; fi
-     [ -f /boot/$to/Image ] || fail "slot $to holds no system"
+     [ -f "$BOOT/$to/Image" ] || fail "slot $to holds no system"
      set_default $to
      status "switched $to"
-@@ -175,6 +191,7 @@ switch)
-     ;;
+@@ -290,6 +306,7 @@ switch)
  apply)
      install_lock
+     one_card
 +    [ "$BOARD" != duolite ] || duolite_guard
      P=$2
      [ -e "$P" ] || fail "no such package: $P"
      status "checking"
-@@ -189,6 +206,9 @@ apply)
+@@ -304,6 +321,9 @@ apply)
      for f in Image rootfs.squashfs VERSION board sha256sums; do [ -f "$DIR/$f" ] || fail "the package has no $f"; done
      DTB=$(ls "$DIR"/*.dtb 2>/dev/null | head -n 1); [ -n "$DTB" ] || fail "the package has no device tree"
      PB=$(cat "$DIR/board"); PV=$(cat "$DIR/VERSION")
@@ -1296,34 +1295,55 @@ index 07f534f3..fe84d22b 100755
      # a universal package fits any card (it has this handheld's device tree too; a card made for one handheld names
      # its device tree in extlinux.conf, which the package keeps the name of)
      [ -z "$BOARD" ] || [ "$PB" = "$BOARD" ] || [ "$PB" = universal ] || fail "that is a package for the $PB, this is the $BOARD"
-@@ -225,6 +245,7 @@ apply)
+@@ -346,15 +366,19 @@ apply)
      SIZE=$(wc -c < "$DIR/rootfs.squashfs")
      LIMIT=$(( $(cat /sys/class/block/${PART##*/}/size) * 512 ))
      [ "$SIZE" -le "$LIMIT" ] || fail "the system ($SIZE bytes) doesn't fit the slot ($LIMIT bytes)"
-+    [ "$BOARD" != duolite ] || duolite_prepare
+-    # what the slot boots checked before it is written (a refused package leaves Previous version as it was): the
+-    # label's kernel, root and device tree, and the partition written is the one its root= names
+-    label_fits $TO "$DIR"; case $? in
+-    0) ;;
+-    2) fail "the package has no $_fdt, the device tree slot $TO starts with: nothing was written" ;;
+-    *) fail "slot $TO's entry in extlinux.conf doesn't name its own kernel, root and device tree: nothing was written" ;;
+-    esac
+-    PN=$(sed -n 's/^PARTNAME=//p' /sys/class/block/${PART##*/}/uevent 2>/dev/null)
+-    [ -z "$PN" ] || [ "$PN" = banana-root-$TO ] || fail "$PART is named $PN, not banana-root-$TO: nothing was written"
++    if [ "$BOARD" = duolite ]; then
++        duolite_prepare
++    else
++        # what the slot boots checked before it is written (a refused package leaves Previous version as it was): the
++        # label's kernel, root and device tree, and the partition written is the one its root= names
++        label_fits $TO "$DIR"; case $? in
++        0) ;;
++        2) fail "the package has no $_fdt, the device tree slot $TO starts with: nothing was written" ;;
++        *) fail "slot $TO's entry in extlinux.conf doesn't name its own kernel, root and device tree: nothing was written" ;;
++        esac
++        PN=$(sed -n 's/^PARTNAME=//p' /sys/class/block/${PART##*/}/uevent 2>/dev/null)
++        [ -z "$PN" ] || [ "$PN" = banana-root-$TO ] || fail "$PART is named $PN, not banana-root-$TO: nothing was written"
++    fi
      # the slot about to be written isn't a system until its root, kernel and device tree are whole again: not the
      # default (a second apply before the restart writes the slot the first one made the default: cut off, the next
      # boot ran half a system, with no menu to pick another) and no kernel (Previous version, update switch, only goes to
-@@ -254,6 +275,11 @@ apply)
+@@ -387,6 +411,11 @@ apply)
      # device trees the package doesn't have would be old ones: they go
-     for f in /boot/$TO/*.dtb; do [ -f "$DIR/$(basename "$f")" ] || rm -f "$f"; done
+     for f in "$BOOT/$TO"/*.dtb; do [ -f "$DIR/$(basename "$f")" ] || rm -f "$f"; done
      boot_ro
 +    if [ "$BOARD" = duolite ]; then
 +        boot_rw
-+        printf '%s\n' "$PV" > /boot/$TO/VERSION.new && sync && mv -f /boot/$TO/VERSION.new /boot/$TO/VERSION || fail "can't record slot version"
++        printf '%s\n' "$PV" > "$BOOT/$TO/VERSION.new" && sync && mv -f "$BOOT/$TO/VERSION.new" "$BOOT/$TO/VERSION" || fail "can't record slot version"
 +        boot_ro
 +    fi
      set_default $TO
      rm -f $DATA/panel-tune.txt      # the new device tree is tuned on its first boot
      [ -d "$UPDATES/.unpack" ] && rm -rf "$UPDATES/.unpack"
-@@ -275,6 +301,7 @@ check)
+@@ -408,6 +437,7 @@ check)
      # (the beta channel's builds are all test versions: counted whatever Test versions says)
      [ $CHANNEL = beta ] && pre=on
      feed=$UPDATES/.feed.json; etag=$UPDATES/.feed.etag; hdr=$RUN/update-feed.hdr
 +    [ "$BOARD" != duolite ] || { feed=$UPDATES/.feed-duolite.json; etag=$UPDATES/.feed-duolite.etag; }
      [ $CHANNEL = beta ] && { feed=$UPDATES/.feed-beta.json; etag=$UPDATES/.feed-beta.etag; }
-     now=$(date +%s); fetched=$(num "$(field fetched)"); checked=$(num "$(field checked)"); err=
-     [ "$(lastchan)" = $CHANNEL ] || fetched=     # the other channel's list: asked again
+     # (another repository's list kept apart: switching update_repo never reads the other one's as its own)
+     [ -n "$REPO" ] && { _r=$(echo "$REPO" | tr / _); feed=$UPDATES/.feed-repo-$_r.json; etag=$UPDATES/.feed-repo-$_r.etag; }
 diff --git a/system/rootfs/usr/libexec/banana/volume b/system/rootfs/usr/libexec/banana/volume
 index 89a5030b..d3676f91 100755
 --- a/system/rootfs/usr/libexec/banana/volume
@@ -1339,34 +1359,40 @@ index 89a5030b..d3676f91 100755
  # bluez-alsa's software volume when they have none), in straight steps: the headphones apply their own curve
  if [ "$CARD" = bluealsa ]; then
 diff --git a/system/rootfs/usr/libexec/banana/wifi b/system/rootfs/usr/libexec/banana/wifi
-index 7bd0a08c..d02c735a 100755
+index c978f191..9860f42e 100755
 --- a/system/rootfs/usr/libexec/banana/wifi
 +++ b/system/rootfs/usr/libexec/banana/wifi
-@@ -25,8 +25,13 @@ running() { $W ping 2>/dev/null | grep -q PONG; }	# whether one answers, pid fil
+@@ -46,13 +46,17 @@ running() { $W ping 2>/dev/null | grep -q PONG; }	# whether one answers, pid fil
  # the wpa_cli running this script on events (also one whose pid file wasn't written yet when a down came)
  actions() { for p in $(pidof wpa_cli); do tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q " -a /usr/libexec/banana/wifi " && echo $p; done; }
  up() {
--    for i in 1 2 3 4 5 6 7 8 9 10; do [ -d /sys/class/net/wlan0 ] && break; sleep 0.5; done
--    [ -d /sys/class/net/wlan0 ] || return 1
+-    for i in 1 2 3 4 5 6 7 8 9 10; do
 +    # Qualcomm remoteproc/firmware may initialize well after init starts.
 +    wait=${BANANA_WIFI_WAIT_SECONDS:-5}
 +    case $wait in ''|*[!0-9]*) wait=5 ;; esac
 +    [ "$wait" -le 120 ] || wait=120
 +    i=0
-+    while [ ! -d /sys/class/net/wlan0 ] && [ "$i" -lt "$wait" ]; do sleep 1; i=$((i + 1)); done
++    while [ ! -d /sys/class/net/wlan0 ] && [ "$i" -lt "$wait" ]; do
+         [ -f "$DOWN_REQ" ] && return 0
+-        [ -d /sys/class/net/wlan0 ] && break
+-        sleep 0.5
++        sleep 1; i=$((i + 1))
+     done
+     [ -f "$DOWN_REQ" ] && return 0
+-    [ -d /sys/class/net/wlan0 ] || return 1
 +    [ -d /sys/class/net/wlan0 ] || { echo "Wi-Fi: wlan0 missing after ${wait}s" >&2; return 1; }
      if running; then
+         [ -f "$DOWN_REQ" ] && return 0
          pidof wpa_supplicant > /run/banana/wpa.pid
-         [ -n "$(actions)" ] || $W -a /usr/libexec/banana/wifi -B -P /run/banana/wpa_cli.pid 9>&-
-@@ -34,6 +39,7 @@ up() {
+@@ -62,6 +66,7 @@ up() {
      fi
      # with no known network in reach, scans back off from every 3 s to every 5 min (the radio mostly asleep)
      { echo "ctrl_interface=$CTRL"; echo "update_config=0"; echo "autoscan=exponential:3:300"; [ -f $CONF ] && cat $CONF; } > /run/banana/wpa.conf
 +    chmod 600 /run/banana/wpa.conf
+     [ -f "$DOWN_REQ" ] && return 0
      ip link set wlan0 up
-     wpa_supplicant -B -i wlan0 -c /run/banana/wpa.conf -P /run/banana/wpa.pid 9>&- || return 1
-     $W -a /usr/libexec/banana/wifi -B -P /run/banana/wpa_cli.pid 9>&-
-@@ -94,7 +100,7 @@ test)
+     [ -f "$DOWN_REQ" ] && { ip link set wlan0 down 2>/dev/null; return 0; }
+@@ -134,7 +139,7 @@ test)
      if [ ! -f /run/banana/time-synced ] && [ $net = ok ]; then
          for i in 1 2 3 4 5 6 7 8 9 10; do pidof ntpd >/dev/null || break; sleep 1; done
          [ -f /run/banana/time-synced ] ||
@@ -1375,7 +1401,7 @@ index 7bd0a08c..d02c735a 100755
      fi
      [ -f /run/banana/time-synced ] && echo "time ok" || echo "time fail"
      ;;
-@@ -104,8 +110,8 @@ wlan0)
+@@ -144,8 +149,8 @@ wlan0)
      CONNECTED)
          stop /run/banana/udhcpc.pid
          # (time-synced: the clock came from the network this boot, for wifi test)
@@ -1387,10 +1413,10 @@ index 7bd0a08c..d02c735a 100755
          # script reads the setting itself; nothing is downloaded). After the clock had its chance: TLS needs it
          ( sleep 20; /usr/libexec/banana/update check --daily ) >/dev/null 2>&1 &
 diff --git a/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt b/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
-index 15acf19b..6907046b 100644
+index 116572c0..b270f788 100644
 --- a/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
 +++ b/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
-@@ -13,14 +13,40 @@
+@@ -13,6 +13,21 @@
  # list too long": a black screen and back to the menu. The RG DS / RG DS Plus pad is retrogame_joypad, whose line
  # is already in the database under this GUID.
  BANANA_PAD_GUID="190000004b4800000111000000010000"
@@ -1410,7 +1436,9 @@ index 15acf19b..6907046b 100644
 +    if declare -f save_device_info >/dev/null && [ -n "$CACHED_ENV" ]; then save_device_info "$CACHED_ENV"; fi
 +fi
  
- if declare -f get_controls >/dev/null 2>&1; then
+ # The original RG DS has two sticks. The RG DS Plus has one: its joypad driver's third and fourth channels
+ # (ABS_RX/RY, SDL's a2/a3) are inputs of the ADC's multiplexer with nothing on them. They rest off centre
+@@ -52,11 +67,22 @@ if declare -f get_controls >/dev/null 2>&1; then
      eval "_banana_get_controls_orig() $(declare -f get_controls | tail -n +2)"
  
      get_controls() {
@@ -1425,6 +1453,8 @@ index 15acf19b..6907046b 100644
 +            return 0
 +        fi
          _banana_get_controls_orig "${1:-$BANANA_PAD_GUID}" "${2:-rgds}"
+         banana_pad_mapping "$SDL_GAMECONTROLLERCONFIG_FILE"
+         [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ] && sdl_controllerconfig="$(< "$SDL_GAMECONTROLLERCONFIG_FILE")"
          # a pad the database doesn't know: SDL reads SDL_GAMECONTROLLERCONFIG_FILE instead
          [ "${#sdl_controllerconfig}" -gt 100000 ] && sdl_controllerconfig=""
 +        return 0
