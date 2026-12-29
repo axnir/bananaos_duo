@@ -1,18 +1,18 @@
 diff --git a/Makefile b/Makefile
-index b36f7581..634a5749 100644
+index e16f59df..32555a79 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -18,7 +18,7 @@ BUILDROOT_VERSION = 2026.02.3
- BUILDROOT_DIR ?= $(CURDIR)/.buildroot
- ROCKNIXDS_STORE ?=	# (the Store's test: a rocknixds-store checkout with BananaOS's patches)
+@@ -30,7 +30,7 @@ BUILDROOT_DIR ?= $(CURDIR)/.buildroot
  OUT ?= $(CURDIR)/output
+ endif
+ ROCKNIXDS_STORE ?=	# (the Store's test: a rocknixds-store checkout with BananaOS's patches)
 -BOARDS = rgds rgds-plus universal
 +BOARDS = rgds rgds-plus universal duolite
+ JOBS ?= $(shell nproc 2>/dev/null || echo 1)
+ UI_MAKE_JOBS = $(if $(filter -j%,$(MAKEFLAGS)),,-j$(JOBS))
  
- $(BUILDROOT_DIR)/Makefile:
- 	git clone --depth 1 --branch $(BUILDROOT_VERSION) https://github.com/buildroot/buildroot $(BUILDROOT_DIR)
 diff --git a/buildroot/Config.in b/buildroot/Config.in
-index e68e6f8a..3a14d48d 100644
+index 48864355..8bdf1f75 100644
 --- a/buildroot/Config.in
 +++ b/buildroot/Config.in
 @@ -1,4 +1,14 @@
@@ -30,25 +30,25 @@ index e68e6f8a..3a14d48d 100644
  source "$BR2_EXTERNAL_BANANA_PATH/package/banana-ui/Config.in"
  source "$BR2_EXTERNAL_BANANA_PATH/package/bananad/Config.in"
  source "$BR2_EXTERNAL_BANANA_PATH/package/superdrastic/Config.in"
-@@ -15,4 +24,5 @@ source "$BR2_EXTERNAL_BANANA_PATH/package/mesa3d-panfrost/Config.in"
- source "$BR2_EXTERNAL_BANANA_PATH/package/rocknix-extra-firmware/Config.in"
- source "$BR2_EXTERNAL_BANANA_PATH/package/retroarch/Config.in"
- source "$BR2_EXTERNAL_BANANA_PATH/package/mame-gnw/Config.in"
+@@ -18,4 +28,5 @@ source "$BR2_EXTERNAL_BANANA_PATH/package/mame-gnw/Config.in"
+ source "$BR2_EXTERNAL_BANANA_PATH/package/pocket-native/Config.in"
+ source "$BR2_EXTERNAL_BANANA_PATH/package/pokedaisy/Config.in"
+ source "$BR2_EXTERNAL_BANANA_PATH/package/ppsspp/Config.in"
 +source "$BR2_EXTERNAL_BANANA_PATH/package/alsa-ucm-conf/Config.in"
  endmenu
 diff --git a/buildroot/external.mk b/buildroot/external.mk
-index a98a76b8..7543c29e 100644
+index a458eceb..de6d6d4b 100644
 --- a/buildroot/external.mk
 +++ b/buildroot/external.mk
-@@ -12,6 +12,7 @@ SDL2_CONF_OPTS += --enable-video-offscreen
- # generic DSI panel driver both panels use, and the ADC joypad driver for the sticks and buttons. Plus the two
+@@ -17,6 +17,7 @@ GESFTPSERVER_CONF_OPTS += --enable-daemon
  # handhelds' device trees, from ROCKNIX (tools/sync-rocknix-hw.sh), with Banana's changes to them (dts-patches: the
- # RG DS's panels at 60 Hz).
+ # RG DS's panels at 60 Hz). And the RG DS's ICM-42607P IMU (3-axis gyroscope and accelerometer, i2c2 at 0x68), whose
+ # driver mainline merged in v7.3 and v7.2.7 doesn't have (imu/inv_icm42607): copied in and wired into the IIO tree.
 +ifneq ($(BR2_BANANA_DUOLITE),y)
  BANANA_RGDS = $(BR2_EXTERNAL_BANANA_PATH)/board/rgds
  # ROCKNIX's kernel patches, applied as ROCKNIX applies them (patch -p1, fuzz allowed): a few of them were written
  # against a slightly different kernel and only fit with fuzz, which Buildroot's own patch step (-F0) refuses
-@@ -48,6 +49,11 @@ ifeq ($(BR2_PACKAGE_BLUEZ5_UTILS)$(BR2_PACKAGE_LINUX_FIRMWARE),yy)
+@@ -59,6 +60,11 @@ ifeq ($(BR2_PACKAGE_BLUEZ5_UTILS)$(BR2_PACKAGE_LINUX_FIRMWARE),yy)
  LINUX_FIRMWARE_FILES += rtl_bt/rtl8821cs_fw.bin rtl_bt/rtl8761b_config.bin
  LINUX_FIRMWARE_ALL_LICENSE_FILES += LICENCE.rtlwifi_firmware.txt
  endif
@@ -61,10 +61,10 @@ index a98a76b8..7543c29e 100644
  # bluez-alsa's codecs beyond Buildroot's options (aptX and aptX HD come with BR2_PACKAGE_LIBOPENAPTX through
  # bluez-alsa.mk): LDAC (Sony's encoder, package/ldacbt) and FastStream (SBC-based, no library). Which ones a
 diff --git a/buildroot/package/banana-ui/banana-ui.mk b/buildroot/package/banana-ui/banana-ui.mk
-index bafa0321..0228bd0d 100644
+index 2c40d2d1..3f1430f5 100644
 --- a/buildroot/package/banana-ui/banana-ui.mk
 +++ b/buildroot/package/banana-ui/banana-ui.mk
-@@ -7,11 +7,12 @@
+@@ -7,8 +7,8 @@
  BANANA_UI_VERSION = local
  BANANA_UI_SITE = $(BR2_EXTERNAL_BANANA_PATH)/../ui
  BANANA_UI_SITE_METHOD = local
@@ -75,9 +75,13 @@ index bafa0321..0228bd0d 100644
  BANANA_UI_DEPENDENCIES = freetype libdrm alsa-lib zlib host-pkgconf libcurl openssl libssh2 libsmb2
  
  define BANANA_UI_BUILD_CMDS
+@@ -16,6 +16,7 @@ define BANANA_UI_BUILD_CMDS
+ 	# (objects live under obj/<compiler>/, so host and target objects never collide)
+ 	rm -f $(@D)/banana-ui $(@D)/banana-scrape $(@D)/banana-sync $(@D)/banana-bshare $(@D)/banana-fetch \
+ 		$(@D)/banana-leaseshim.so $(@D)/libasound_module_pcm_banana_eq.so
 +	$(INSTALL) -m 0644 $(BR2_EXTERNAL_BANANA_PATH)/../LICENSE $(@D)/LICENSE
  	# (CC too: banana-ui links rcheevos' rhash, C built with CC - the host's cc otherwise)
- 	$(TARGET_MAKE_ENV) $(MAKE) -B -C $(@D) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" CFLAGS="$(TARGET_CFLAGS)" PKG_CONFIG="$(PKG_CONFIG_HOST_BINARY)" \
+ 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" CFLAGS="$(TARGET_CFLAGS)" PKG_CONFIG="$(PKG_CONFIG_HOST_BINARY)" \
  		CXXFLAGS="$(TARGET_CXXFLAGS) -O2" LDFLAGS="$(TARGET_LDFLAGS)" banana-ui banana-scrape banana-sync banana-bshare banana-fetch
 diff --git a/buildroot/package/libretro-banananes/libretro-banananes.mk b/buildroot/package/libretro-banananes/libretro-banananes.mk
 index 4ce5c1df..79ad2f4e 100644
@@ -107,28 +111,13 @@ index 4ec0f865..4259a534 100644
  	  RetroArch, for the systems other than the DS: on one panel through KMS and GLES (no compositor), ALSA,
  	  udev input (libudev-zero), and its RGUI menu, whose pixel look fits the menu's.
 diff --git a/buildroot/package/retroarch/cores.in b/buildroot/package/retroarch/cores.in
-index edb6cf31..95d90c14 100644
+index f7bfb190..ceb7ee94 100644
 --- a/buildroot/package/retroarch/cores.in
 +++ b/buildroot/package/retroarch/cores.in
-@@ -101,3 +101,47 @@ config BR2_PACKAGE_LIBRETRO_CHEATS_NDS
+@@ -325,3 +325,32 @@ config BR2_PACKAGE_LIBRETRO_CHEATS_NDS
  	help
  	  libretro-database's Action Replay cheats for the Nintendo DS,
  	  read by BananaDS's Cheats.
-+
-+config BR2_PACKAGE_LIBRETRO_GENESIS_PLUS_GX
-+	bool "libretro-genesis-plus-gx"
-+	depends on BR2_aarch64
-+	depends on BR2_INSTALL_LIBSTDCPP
-+
-+config BR2_PACKAGE_LIBRETRO_CAP32
-+	bool "libretro-cap32"
-+	depends on BR2_aarch64
-+	depends on BR2_INSTALL_LIBSTDCPP
-+
-+config BR2_PACKAGE_LIBRETRO_MAME2003_PLUS
-+	bool "libretro-mame2003-plus"
-+	depends on BR2_aarch64
-+	depends on BR2_INSTALL_LIBSTDCPP
 +
 +config BR2_PACKAGE_LIBRETRO_PPSSPP
 +	bool "libretro-ppsspp"
