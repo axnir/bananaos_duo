@@ -215,10 +215,10 @@ index 1d85b044..7e6e7bff 100644
 -sha256  42d4132cd7491bdff31cd0362dd00ac0fb5f888fe920ac685c3ce3d16ed585ae  LICENSE
 +sha256  28ea41496d79682323b90c0b8e3a5efe6ce8dd26a3ba8dda272cbe06ca04d644  LICENSE
 diff --git a/store/apps/activity/banana-activity.cpp b/store/apps/activity/banana-activity.cpp
-index 3bfcd2cc..04d85eac 100644
+index e9e4accc..4e9ccd04 100644
 --- a/store/apps/activity/banana-activity.cpp
 +++ b/store/apps/activity/banana-activity.cpp
-@@ -167,6 +167,7 @@ class Display {
+@@ -169,6 +169,7 @@ class Display {
  		} bufs[2];
  	} panels[2];
  	int drm_fd = -1;
@@ -226,7 +226,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	bool alloc_fb(Panel &p, int idx)
  	{
-@@ -213,8 +214,9 @@ public:
+@@ -215,8 +216,9 @@ public:
  		close(drm_fd);
  	}
  
@@ -237,7 +237,7 @@ index 3bfcd2cc..04d85eac 100644
  		drm_fd = ::open("/dev/dri/card0", O_RDWR | O_CLOEXEC);
  		if (drm_fd < 0) {
  			error = "Cannot open /dev/dri/card0";
-@@ -300,16 +302,24 @@ public:
+@@ -302,16 +304,24 @@ public:
  		return true;
  	}
  
@@ -266,7 +266,7 @@ index 3bfcd2cc..04d85eac 100644
  			struct drm_mode_crtc setc = {};
  			setc.crtc_id = p.crtc_id;
  			setc.fb_id = p.bufs[p.front].fb_id;
-@@ -616,6 +626,7 @@ public:
+@@ -729,6 +739,7 @@ public:
  	uint32_t *px = nullptr;
  
  	int U(int v) const { return (int)std::lround(v * s); }
@@ -274,10 +274,10 @@ index 3bfcd2cc..04d85eac 100644
  
  	inline void put(int x, int y, uint32_t c)
  	{
-@@ -2138,11 +2149,11 @@ void App::drawStatus(Canvas &c)
+@@ -2265,11 +2276,11 @@ void App::drawStatus(Canvas &c)
  	c.box(124, 19, 132, 26, plate);
  	drawLogo(c, 132, 22);
- 	c.text("ACTIVITY", 157, 24, 16, 0xfffaf0, true, 0, 0, 1.4f);
+ 	c.text(tr("ACTIVITY"), 157, 24, 16, 0xfffaf0, true, 0, 0, 1.4f);
 -	int cw = c.text(clock, 622, 20, 20, C_INK, true, 2);
 -	c.text(date, 622 - cw - 8, 20, 19, C_INK, false, 2);
 +	int cw = c.text(clock, c.logicalWidth() - 18, 20, 20, C_INK, true, 2);
@@ -289,7 +289,7 @@ index 3bfcd2cc..04d85eac 100644
  
  void App::drawChips(Canvas &c, int right, int y)
  {
-@@ -2395,7 +2406,7 @@ void App::drawLibraryTop(Canvas &c)
+@@ -2522,7 +2533,7 @@ void App::drawLibraryTop(Canvas &c)
  	drawStatus(c);
  	drawSheet(c);
  	c.text(periodPlayed(period), 42, 92, 13, C_MUTED, false, 0, 0, 1.4f, true);
@@ -298,7 +298,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	bool noHist = data.sessions.empty();
  	c.text(period == P_ALL && noHist ? fmtTotal(statsTotal) : fmtTotal(agg.secs), 40, 110, 44, C_NAVY, true, 0, 0,
-@@ -2432,12 +2443,12 @@ void App::drawLibraryTop(Canvas &c)
+@@ -2559,12 +2570,12 @@ void App::drawLibraryTop(Canvas &c)
  			if (g.plays > 0) fromStats[g.sys] += g.secs;
  		ts = topKey(fromStats, &topSys);
  	}
@@ -317,7 +317,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	c.text("LAST 7 DAYS", 42, 248, 13, C_MUTED, false, 0, 0, 1.4f, true);
  	long long base = dayStart((time_t)now);
-@@ -2449,11 +2460,11 @@ void App::drawLibraryTop(Canvas &c)
+@@ -2576,11 +2587,11 @@ void App::drawLibraryTop(Canvas &c)
  		vals[i] = it == weekAgg.days.end() ? 0 : it->second;
  		if (vals[i] > mx) mx = vals[i];
  	}
@@ -333,7 +333,7 @@ index 3bfcd2cc..04d85eac 100644
  	int top = 282, bot = 378;
  	for (int i = 0; i < 7; i++) {
  		int x = x0 + i * (bw + gap);
-@@ -2483,7 +2494,7 @@ void App::drawLibraryTop(Canvas &c)
+@@ -2610,7 +2621,7 @@ void App::drawLibraryTop(Canvas &c)
  		if (today) c.fill(c.U(x + bw / 2 - 5), c.U(bot + 28), c.U(10), c.U(3), gAccent.base);
  	}
  
@@ -342,16 +342,16 @@ index 3bfcd2cc..04d85eac 100644
  }
  
  void App::drawTimelineTop(Canvas &c)
-@@ -2505,7 +2516,7 @@ void App::drawTimelineTop(Canvas &c)
+@@ -2632,7 +2643,7 @@ void App::drawTimelineTop(Canvas &c)
  	} else if (dayOffset == -1) {
  		BoxStyle b = chipStyle(false);
  		c.box(514, 84, 84, 22, b);
--		c.text("YESTERDAY", 556, 89, 12, C_MUTED, true, 1, 0, 0.8f);
-+		c.text("YESTERDAY", (c.logicalWidth() - 84), 89, 12, C_MUTED, true, 1, 0, 0.8f);
+-		c.text(tr("YESTERDAY"), 556, 89, 12, C_MUTED, true, 1, 0, 0.8f);
++		c.text(tr("YESTERDAY"), (c.logicalWidth() - 84), 89, 12, C_MUTED, true, 1, 0, 0.8f);
  	}
  
  	c.text(fmtWeekday((time_t)day), 42, 116, 13, gAccent.base, false, 0, 0, 1.6f, true);
-@@ -2526,13 +2537,13 @@ void App::drawTimelineTop(Canvas &c)
+@@ -2653,13 +2664,13 @@ void App::drawTimelineTop(Canvas &c)
  	snprintf(nx, sizeof(nx), "%s %02d", WEEKDAYS3[ntm.tm_wday], ntm.tm_mday);
  	c.text(std::string(pv) + " \xC2\xB7 " + nx, 42, 186, 12, C_MUTED, false, 0, 0, 1.2f, true);
  
@@ -371,7 +371,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	c.text("ACTIVITY BY HOUR", 42, 248, 13, C_MUTED, false, 0, 0, 1.4f, true);
  	long long hmax = 0;
-@@ -2545,11 +2556,11 @@ void App::drawTimelineTop(Canvas &c)
+@@ -2672,11 +2683,11 @@ void App::drawTimelineTop(Canvas &c)
  	if (hpeak >= 0) {
  		char pk[32];
  		snprintf(pk, sizeof(pk), "PEAK %02d:00", hpeak);
@@ -385,7 +385,7 @@ index 3bfcd2cc..04d85eac 100644
  	int top = 276, bot = 362;
  	for (int h = 0; h < 24; h++) {
  		int x = x0 + h * (bw + gap);
-@@ -2577,7 +2588,7 @@ void App::drawTimelineTop(Canvas &c)
+@@ -2704,7 +2715,7 @@ void App::drawTimelineTop(Canvas &c)
  	c.text("TIME OF DAY", 42, 388, 12, C_MUTED, false, 0, 0, 1.4f, true);
  	uint32_t tcol[4] = { mixColor(gAccent.dark, 0.75, C_BG), gAccent.low, gAccent.base, gAccent.light };
  	const char *tn[4] = { "NIGHT 0-6", "MORN 6-12", "AFT 12-18", "EVE 18-24" };
@@ -394,7 +394,7 @@ index 3bfcd2cc..04d85eac 100644
  	BoxStyle track;
  	track.r = 6;
  	track.fill = C_TRACK;
-@@ -2614,7 +2625,7 @@ void App::drawTrendsTop(Canvas &c)
+@@ -2741,7 +2752,7 @@ void App::drawTrendsTop(Canvas &c)
  	drawStatus(c);
  	drawSheet(c);
  	c.text("TRENDS", 42, 92, 13, C_MUTED, false, 0, 0, 1.4f, true);
@@ -403,19 +403,19 @@ index 3bfcd2cc..04d85eac 100644
  
  	c.text(period == P_ALL && data.sessions.empty() ? fmtTotal(statsTotal) : fmtTotal(aggAll.secs), 40, 110, 40,
  	       C_NAVY, true, 0, 0, 0.5f);
-@@ -2624,15 +2635,15 @@ void App::drawTrendsTop(Canvas &c)
+@@ -2751,15 +2762,15 @@ void App::drawTrendsTop(Canvas &c)
  		c.text("SINCE " + fmtDateNumeric((time_t)data.sessions.front().end), 42, 158, 12, C_MUTED, false, 0, 0,
  		       1.2f, true);
  	}
 -	drawStat(c, 330, 118, std::to_string(aggAll.days.size()), "DAYS PLAYED");
--	drawStat(c, 468, 118, std::to_string(aggAll.game.size()), "GAMES");
--	drawStat(c, 330, 176, std::to_string(aggAll.sys.size()), "SYSTEMS");
+-	drawStat(c, 468, 118, std::to_string(aggAll.game.size()), tr("GAMES"));
+-	drawStat(c, 330, 176, std::to_string(aggAll.sys.size()), tr("SYSTEMS"));
 -	drawStat(c, 468, 176, fmtTotal(aggAll.longest), "LONGEST");
 -	c.fill(c.U(316), c.U(120), c.U(2), c.U(92), C_LINE, 60);
 -	c.fill(c.U(42), c.U(228), c.U(556), c.U(2), C_LINE, 70);
 +	drawStat(c, (c.logicalWidth() - 310), 118, std::to_string(aggAll.days.size()), "DAYS PLAYED");
-+	drawStat(c, (c.logicalWidth() - 172), 118, std::to_string(aggAll.game.size()), "GAMES");
-+	drawStat(c, (c.logicalWidth() - 310), 176, std::to_string(aggAll.sys.size()), "SYSTEMS");
++	drawStat(c, (c.logicalWidth() - 172), 118, std::to_string(aggAll.game.size()), tr("GAMES"));
++	drawStat(c, (c.logicalWidth() - 310), 176, std::to_string(aggAll.sys.size()), tr("SYSTEMS"));
 +	drawStat(c, (c.logicalWidth() - 172), 176, fmtTotal(aggAll.longest), "LONGEST");
 +	c.fill(c.U((c.logicalWidth() - 324)), c.U(120), c.U(2), c.U(92), C_LINE, 60);
 +	c.fill(c.U(42), c.U(228), c.U((c.logicalWidth() - 84)), c.U(2), C_LINE, 70);
@@ -426,7 +426,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	std::map<long long, long long> hm;
  	for (auto &s : data.sessions) hm[dayStart((time_t)s.end)] += s.secs;
-@@ -2696,7 +2707,7 @@ void App::drawTrendsTop(Canvas &c)
+@@ -2823,7 +2834,7 @@ void App::drawTrendsTop(Canvas &c)
  	st.fill = C_TRACK;
  	st.border = mixColor(C_LINE, 0.6, C_BG);
  	st.borderW = 2;
@@ -435,7 +435,7 @@ index 3bfcd2cc..04d85eac 100644
  	int sx = 44;
  	long long tot = aggAll.secs;
  	for (size_t i = 0; i < segs.size(); i++) {
-@@ -2892,7 +2903,8 @@ struct Args {
+@@ -3019,7 +3030,8 @@ struct Args {
  	std::string period = "week";
  	std::string connector = "DSI-2";
  	std::string accent = "";
@@ -444,16 +444,16 @@ index 3bfcd2cc..04d85eac 100644
 +	int topRotation = 0;
  	std::string press;
  	int day = 0;
- 	bool inputDebug = false;
-@@ -2902,6 +2914,7 @@ static void usage()
+ 	int power = -1;	// --power PCT: a made-up battery for --smoke renders (tests, previews)
+@@ -3030,6 +3042,7 @@ static void usage()
  {
  	printf("banana-activity [--root /data] [--smoke PREFIX] [--view library|timeline|trends]\n");
  	printf("                [--period week|month|all] [--day N] [--size 640x480] [--connector DSI-2]\n");
 +	printf("                [--top-size 1920x1080] [--top-rotation 0|90|270]\n");
- 	printf("                [--accent yellow|blue|red|green|purple|pink] [--input-debug]\n");
+ 	printf("                [--accent yellow|blue|red|green|purple|pink] [--power PCT] [--input-debug]\n");
  }
  
-@@ -2992,6 +3005,8 @@ int main(int argc, char **argv)
+@@ -3121,6 +3134,8 @@ int main(int argc, char **argv)
  		else if (k == "--period" && i + 1 < argc) a.period = argv[++i];
  		else if (k == "--day" && i + 1 < argc) a.day = atoi(argv[++i]);
  		else if (k == "--size" && i + 1 < argc) a.size = argv[++i];
@@ -462,7 +462,7 @@ index 3bfcd2cc..04d85eac 100644
  		else if (k == "--connector" && i + 1 < argc) a.connector = argv[++i];
  		else if (k == "--accent" && i + 1 < argc) a.accent = argv[++i];
  		else if (k == "--press" && i + 1 < argc) a.press = argv[++i];
-@@ -3011,16 +3026,18 @@ int main(int argc, char **argv)
+@@ -3145,16 +3160,18 @@ int main(int argc, char **argv)
  	if (!a.smoke.empty()) {
  		int w = 640, h = 480;
  		parseSize(a.size, w, h);
@@ -486,7 +486,7 @@ index 3bfcd2cc..04d85eac 100644
  		app.now = nowSecs();
  		app.power = readPower();
  		app.rebuild();
-@@ -3072,25 +3089,26 @@ int main(int argc, char **argv)
+@@ -3207,25 +3224,26 @@ int main(int argc, char **argv)
  
  	banana::Display disp;
  	std::string err;
@@ -520,7 +520,7 @@ index 3bfcd2cc..04d85eac 100644
  
  	app.rebuild();
  	bool dirty = true;
-@@ -3133,7 +3151,7 @@ int main(int argc, char **argv)
+@@ -3268,7 +3286,7 @@ int main(int argc, char **argv)
  			if (app.tick()) dirty = true;
  			continue;
  		}
@@ -1462,24 +1462,23 @@ index 116572c0..b270f788 100644
  fi
  
 diff --git a/ui/Makefile b/ui/Makefile
-index e282ab1d..18fab2bb 100644
+index 9e767d8b..0f1d8cbd 100644
 --- a/ui/Makefile
 +++ b/ui/Makefile
-@@ -8,7 +8,7 @@ CXXFLAGS ?= -O2
- override CXXFLAGS += -std=c++17 -Wall -Wno-unused-function
+@@ -9,6 +9,7 @@ override CXXFLAGS += -std=c++17 -Wall -Wno-unused-function
  override LDLIBS += -lpthread
  
--SRC = src/main.cpp src/recorder.cpp src/lang.cpp src/soft.cpp src/kms.cpp src/colors.cpp src/input.cpp src/library.cpp src/sound.cpp src/splash.cpp src/arrival.cpp src/settings.cpp src/speaker_eq.cpp src/settings_pal.cpp src/settings_defaults.cpp src/wifi.cpp src/bluetooth.cpp src/zip.cpp src/zipdir.cpp src/carts.cpp src/cart3d.cpp src/theme.cpp src/pokemon.cpp src/pokemap.cpp src/gamecomp.cpp src/vkbd.cpp src/json.cpp src/expr.cpp src/layout.cpp src/fileops.cpp src/settings_files.cpp src/complink.cpp src/bcomp.c rnds/RndsRaster.cpp rnds/RndsUI.cpp src/settings_gamepanel.cpp
-+SRC = src/main.cpp src/recorder.cpp src/lang.cpp src/soft.cpp src/kms.cpp src/colors.cpp src/input.cpp src/library.cpp src/sound.cpp src/splash.cpp src/arrival.cpp src/settings.cpp src/mic_test.cpp src/speaker_eq.cpp src/settings_pal.cpp src/settings_defaults.cpp src/wifi.cpp src/bluetooth.cpp src/zip.cpp src/zipdir.cpp src/carts.cpp src/cart3d.cpp src/theme.cpp src/pokemon.cpp src/pokemap.cpp src/gamecomp.cpp src/vkbd.cpp src/json.cpp src/expr.cpp src/layout.cpp src/fileops.cpp src/settings_files.cpp src/complink.cpp src/bcomp.c rnds/RndsRaster.cpp rnds/RndsUI.cpp src/settings_gamepanel.cpp
+ SRC = src/main.cpp src/recorder.cpp src/lang.cpp src/soft.cpp src/kms.cpp src/colors.cpp src/input.cpp src/library.cpp src/sound.cpp src/splash.cpp src/arrival.cpp src/settings.cpp src/glass.cpp src/parental.cpp src/settings_parental.cpp src/speaker_eq.cpp src/settings_pal.cpp src/settings_defaults.cpp src/wifi.cpp src/bluetooth.cpp src/zip.cpp src/zipdir.cpp src/carts.cpp src/cart3d.cpp src/theme.cpp src/pokemon.cpp src/pokemap.cpp src/gamecomp.cpp src/vkbd.cpp src/json.cpp src/expr.cpp src/layout.cpp src/fileops.cpp src/settings_files.cpp src/settings_text.cpp src/textfile.cpp src/complink.cpp src/bcomp.c rnds/RndsRaster.cpp rnds/RndsUI.cpp src/settings_gamepanel.cpp src/gamesync.cpp
++SRC += src/mic_test.cpp src/original_game_menu.cpp
  # (the DS Pokémon companion: the overlay BananaDS shows, its pages, the ROM reader, the guide data)
  SRC += src/bovl.c src/nds/overlay.cpp src/nds/pages.cpp src/nds/model.cpp src/nds/nitro.cpp src/nds/rom.cpp src/nds/townmap.cpp src/nds/guide.cpp src/nds/ram.cpp src/nds/logic.cpp src/nds/session.cpp src/nds/romfile.cpp src/gba/gen3live.cpp src/gba/host.cpp src/gba/panel.cpp src/gba/gen3rom.cpp src/gba/hacks.cpp src/gba/gen3map.cpp src/gba/expansion.cpp
  # (Bshare's pages: its helper, banana-bshare, does the network)
-@@ -39,8 +39,17 @@ $(RC_DIR)/%.o: $(RC)/src/%.c $(wildcard $(RC)/include/*.h $(RC)/src/*.h $(RC)/sr
+@@ -62,8 +63,16 @@ $(RC_DIR)/%.o: $(RC)/src/%.c $(wildcard $(RC)/include/*.h $(RC)/src/*.h $(RC)/sr
+ 	@mkdir -p $(dir $@)
  	$(CC) $(CFLAGS) -O2 -I$(RC)/include -w -c -o $@ $<
- UI_FLAGS += -I$(RC)/include
  
--banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
--	$(CXX) $(CXXFLAGS) $(UI_FLAGS) $(LDFLAGS) -o $@ $(SRC) $(RC_OBJ) $(UI_LIBS) $(LDLIBS)
+-banana-ui: $(UI_OBJ) $(RC_OBJ)
+-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(UI_OBJ) $(RC_OBJ) $(UI_LIBS) $(LDLIBS)
 +STOCK_MENU = third_party/banana_menu
 +STOCK_SRC = $(STOCK_MENU)/menu.c $(STOCK_MENU)/lang.c $(STOCK_MENU)/ra_compat.c
 +STOCK_DIR = stock-menu-obj/$(notdir $(CC))
@@ -1487,20 +1486,19 @@ index e282ab1d..18fab2bb 100644
 +$(STOCK_DIR)/%.o: $(STOCK_MENU)/%.c $(wildcard $(STOCK_MENU)/*.h)
 +	@mkdir -p $(dir $@)
 +	$(CC) $(CFLAGS) -O2 -I$(STOCK_MENU) -c -o $@ $<
-+SRC += src/original_game_menu.cpp
 +
-+banana-ui: $(STOCK_OBJ) $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
-+	$(CXX) $(CXXFLAGS) $(UI_FLAGS) $(LDFLAGS) -o $@ $(SRC) $(RC_OBJ) $(STOCK_OBJ) $(UI_LIBS) $(LDLIBS)
++banana-ui: $(UI_OBJ) $(STOCK_OBJ) $(RC_OBJ)
++	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(UI_OBJ) $(STOCK_OBJ) $(RC_OBJ) $(UI_LIBS) $(LDLIBS)
  
- # box art, title screens, genres and years from libretro's free collections (Settings and the first-time setup)
- banana-scrape: src/scrape.cpp
-@@ -85,6 +94,22 @@ libasound_module_pcm_banana_eq.so: src/eq/pcm_banana_eq.c src/eq/eq.h
+ # box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
+ # first-time setup)
+@@ -121,6 +130,22 @@ libasound_module_pcm_banana_eq.so: src/eq/pcm_banana_eq.c src/eq/eq.h
  host:
  	$(MAKE) ALSA=0 banana-ui
  
 +# Render real Settings pages at unequal panel sizes (isolated fixtures only).
 +tests/settings-layout-test: tests/settings-layout-test.cpp $(filter-out src/main.cpp,$(SRC)) $(STOCK_OBJ) $(RC_OBJ) $(wildcard src/*.h rnds/*.h)
-+	$(CXX) $(CXXFLAGS) $(UI_FLAGS) $(LDFLAGS) -o $@ tests/settings-layout-test.cpp $(filter-out src/main.cpp,$(SRC)) $(RC_OBJ) $(STOCK_OBJ) $(UI_LIBS) $(LDLIBS)
++	$(CXX) $(CXXFLAGS) $(UI_COMMON_FLAGS) $(LDFLAGS) -o $@ tests/settings-layout-test.cpp $(filter-out src/main.cpp,$(SRC)) $(RC_OBJ) $(STOCK_OBJ) $(UI_LIBS) $(LDLIBS)
 +
 +tests/plane-selection-test: tests/plane-selection-test.cpp src/plane-selection.h
 +	$(CXX) $(CXXFLAGS) -Isrc -o $@ $<
@@ -1515,21 +1513,21 @@ index e282ab1d..18fab2bb 100644
 +		$(shell $(PKG_CONFIG) --libs freetype2) -lpthread
 +
  # the Pokémon companion's decoder on data made from the documented layouts (tests/run.sh runs it)
- tests/pokemon-test: tests/pokemon-test.cpp src/pokemon.cpp src/pokemap.cpp src/pokemon.h src/zip.cpp src/zipdir.cpp
- 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pokemon-test.cpp src/pokemon.cpp src/pokemap.cpp src/zip.cpp src/zipdir.cpp -lz -lpthread
-@@ -147,6 +172,7 @@ install:
- 	touch $(DESTDIR)/usr/share/banana/apps/files/Files.app
- 
- clean:
+ tests/pokemon-test: tests/pokemon-test.cpp $(addprefix $(OBJ_DIR)/,src/pokemon.o src/pokemap.o src/zip.o src/zipdir.o) src/pokemon.h
+ 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pokemon-test.cpp $(addprefix $(OBJ_DIR)/,src/pokemon.o src/pokemap.o src/zip.o src/zipdir.o) -lz -lpthread
+@@ -261,6 +286,7 @@ clean:
+ 	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
+ 	rm -f tests/pbp-test
+ 	rm -f tests/colors-test
 +	rm -f tests/scanout-test tests/splash-test tests/plane-selection-test
- 	rm -rf rc-obj
- 	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test
+ 
+ .PHONY: host install clean
  
 diff --git a/ui/rnds/RndsUI.cpp b/ui/rnds/RndsUI.cpp
-index d9eeb177..0b21beb8 100644
+index b9b2486a..daf84005 100644
 --- a/ui/rnds/RndsUI.cpp
 +++ b/ui/rnds/RndsUI.cpp
-@@ -513,13 +513,18 @@ namespace rnds
+@@ -517,13 +517,18 @@ namespace rnds
  				}
  			// a user theme's pictures behind the screens, at the screens' device size
  			int sw = (int)std::lround(640 * s), sh = (int)std::lround(480 * s);
@@ -1549,7 +1547,7 @@ index d9eeb177..0b21beb8 100644
  		}
  
  		// ---- boxes ----
-@@ -1374,9 +1379,12 @@ namespace rnds
+@@ -1385,9 +1390,12 @@ namespace rnds
  			b.shadows = { inset(0, 6, 0, P.sheetHi), inset(0, -8, 0, P.sheetLo), outer(4, 4, SHADE40) };
  			return b;
  		}
@@ -1563,7 +1561,7 @@ index d9eeb177..0b21beb8 100644
  			if (!m.valid() || !o.valid()) return;
  			drawSprite(m, x, y, nullptr, mix(accent, P.sheetMix, P.sheetBase));
  			drawSprite(o, x, y);
-@@ -1573,12 +1581,16 @@ namespace rnds
+@@ -1586,12 +1594,16 @@ namespace rnds
  			}
  			else if (!batt.empty() && !bmode.empty())
  				battery(44);
@@ -1582,14 +1580,19 @@ index d9eeb177..0b21beb8 100644
  				size_t sp = brandNote.find(' ');
  				std::string stage = sp == std::string::npos ? "" : brandNote.substr(0, sp);
  				std::string ver = sp == std::string::npos ? brandNote : brandNote.substr(sp + 1);
-@@ -1593,22 +1605,21 @@ namespace rnds
+@@ -1606,26 +1618,25 @@ namespace rnds
  					drawText(stage, bt, nx + 8, 23 + ry, Color::hex(inkOn(accent.base)));
  					nx += bw + 8;
  				}
 -				drawText(ver, ts(true, 18), nx, 22 + ry, INK);
-+				if (noteEnd > nx)
+-				nx += line(ver, ts(true, 18)).width;
+-				statusFreeFrom = nx;
++				if (noteEnd > nx) {
 +					drawFit(ver, ts(true, 18), nx, 22 + ry, 18, noteEnd - nx, INK, false);
++					statusFreeFrom = nx + std::min(line(ver, ts(true, 18)).width, noteEnd - nx);
++				} else statusFreeFrom = nx;
  			}
+ 			else statusFreeFrom = brandX + 148.23f;
  			if (!logo.empty())
  				drawSprite(still("logo", logo, true), brandX + 7, 22 + ry);
  
@@ -1597,8 +1600,10 @@ index d9eeb177..0b21beb8 100644
 -			float cw = line(clock, ts(true, 20)).width, dw = line(date, ts(false, 20)).width;
 -			drawText(clock, ts(true, 20), 622 - cw, 20 + ry, INK);
 -			drawText(date, ts(false, 20), 622 - cw - 8 - dw, 20 + ry, INK);
+-			statusFreeTo = 622 - cw - 8 - dw;
 +			drawText(clock, ts(true, 20), topWidth() - 18 - cw, 20 + ry, INK);
 +			drawText(date, ts(false, 20), topWidth() - 18 - cw - 8 - dw, 20 + ry, INK);
++			statusFreeTo = topWidth() - 18 - cw - 8 - dw;
  		}
  
  		// the game list's top screen, left: the box cover in a pixel frame, bobbing like the home screen's icon, its
@@ -1610,7 +1615,7 @@ index d9eeb177..0b21beb8 100644
  			CacheEntry* ce = coverArt(gm.box);
  			bool pending = ce == nullptr && !gm.box.empty();
  			if (ce && !ce->sp.valid()) ce = nullptr;
-@@ -1662,7 +1673,7 @@ namespace rnds
+@@ -1679,7 +1690,7 @@ namespace rnds
  		// the game list's top screen, right: title, genre and year, the play stats and the achievements
  		void drawGameInfo(const GameInfo& gm, const SysInfo& sy, float ry)
  		{
@@ -1619,7 +1624,7 @@ index d9eeb177..0b21beb8 100644
  			TStyle tt = ts(true, 26, 0.52f), tsb = ts(false, 20);
  			// the title on as many lines as it needs, up to TITLE_LINES (a long one was cut at two with room to spare)
  			const int TITLE_LINES = 4;
-@@ -1767,7 +1778,7 @@ namespace rnds
+@@ -1784,7 +1795,7 @@ namespace rnds
  		// the left holds the system's icon, as drawCover draws it without a cover)
  		void drawEmpty(float ry)
  		{
@@ -1628,7 +1633,7 @@ index d9eeb177..0b21beb8 100644
  			TStyle tt = ts(true, 26, 0.52f), th = ts(false, 20);
  			std::vector<TextLine> tl = layoutWrap(utf8to32(src->emptyTitle()), tstyle(tt), (int)W, 2), hl;
  			std::string hint = src->emptyHint();
-@@ -1785,7 +1796,7 @@ namespace rnds
+@@ -1802,7 +1813,7 @@ namespace rnds
  		{
  			be->beginScreen(0);
  			if (!wallTop.empty()) drawSprite(still("wall-top", wallTop, true), 0, 0);
@@ -1637,7 +1642,7 @@ index d9eeb177..0b21beb8 100644
  			float ry = rise(topAt);
  			drawStatus(ry);
  			const SysInfo& sy = sys(ui->mSys);
-@@ -1797,9 +1808,9 @@ namespace rnds
+@@ -1814,9 +1825,9 @@ namespace rnds
  				float total = 96 + 10 + 52 + (chip ? 10 + 74 : 0);
  				float y0 = 81 + (366 - total) / 2 + ry;
  				float b = bob();
@@ -1649,7 +1654,7 @@ index d9eeb177..0b21beb8 100644
  
  				// stats; an app's tile has its time alone (one entry, started or not, is nothing to count)
  				std::string vals[3] = { std::to_string(sy.games), std::to_string(sy.played), sy.time };
-@@ -1815,7 +1826,7 @@ namespace rnds
+@@ -1832,7 +1843,7 @@ namespace rnds
  					colW[i] = std::max(84.0f, std::max(lb[i].width, ll[i].width));
  					total3 += colW[i];
  				}
@@ -1658,7 +1663,7 @@ index d9eeb177..0b21beb8 100644
  				for (int i = c0; i < 3; i++)
  				{
  					drawLine(lb[i], tb, x + (colW[i] - lb[i].width) / 2, sy0, 28, INK);
-@@ -1829,7 +1840,7 @@ namespace rnds
+@@ -1846,7 +1857,7 @@ namespace rnds
  					TextLine le = layoutLine(utf8to32(sy.resumeEyebrow), tstyle(te));
  					const float ltW = 300;
  					float cw = chipWidth(sy);
@@ -1744,7 +1749,7 @@ index b82e4a2b..e8432362 100644
  
  		// ---- the top panel: the boot animation's picture going dark, the sky ----
 diff --git a/ui/src/carts.cpp b/ui/src/carts.cpp
-index d949fa44..9fab4c43 100644
+index 988914da..8482950f 100644
 --- a/ui/src/carts.cpp
 +++ b/ui/src/carts.cpp
 @@ -143,7 +143,7 @@ namespace banana
@@ -1774,7 +1779,7 @@ index d949fa44..9fab4c43 100644
  				vigX[xx] = nx * nx * 0.85f;
  				dotX[xx] = (x0 + xx) % step < dot;
  				if (ga > 0) { float gx = (x0 + xx + 0.5f - gcx) / grx; glowX[xx] = std::exp(-gx * gx * 3.2f); }
-@@ -570,8 +570,8 @@ namespace banana
+@@ -574,8 +574,8 @@ namespace banana
  		{
  			// a screen's background in a colour not seen yet (tens of milliseconds: not on the main thread)
  			CartTex ct;
@@ -1785,7 +1790,7 @@ index d949fa44..9fab4c43 100644
  			{
  				std::lock_guard<std::mutex> l(jm);
  				doneTex.push_back({ j.key, std::move(ct) });
-@@ -583,11 +583,11 @@ namespace banana
+@@ -587,11 +587,11 @@ namespace banana
  		{
  			// a piece of the top screen's wall with the chosen art's light baked in (drawn as a plain copy)
  			CartTex ct;
@@ -1800,7 +1805,7 @@ index d949fa44..9fab4c43 100644
  			ct.reflTop = x0; ct.glow = (uint32_t)y0;	// (where it goes)
  			{
  				std::lock_guard<std::mutex> l(jm);
-@@ -768,7 +768,7 @@ namespace banana
+@@ -772,7 +772,7 @@ namespace banana
  
  	bool CartMenu::background(int screen, uint32_t accent)
  	{
@@ -1809,7 +1814,7 @@ index d949fa44..9fab4c43 100644
  		std::string key = std::to_string(screen) + ":" + std::to_string(accent);
  		auto it = backs.find(key);
  		if (it == backs.end())
-@@ -790,7 +790,7 @@ namespace banana
+@@ -794,7 +794,7 @@ namespace banana
  			else
  			{
  				if (backs.size() > 12) backs.clear();
@@ -1818,7 +1823,7 @@ index d949fa44..9fab4c43 100644
  			}
  		}
  		const rnds::TexPtr& t = it != backs.end() ? it->second : lastBack[screen];
-@@ -809,11 +809,12 @@ namespace banana
+@@ -813,11 +813,12 @@ namespace banana
  	void CartMenu::drawTop()
  	{
  		be->beginScreen(0);
@@ -1833,7 +1838,7 @@ index d949fa44..9fab4c43 100644
  			be->endScreen();
  			return;
  		}
-@@ -824,7 +825,7 @@ namespace banana
+@@ -828,7 +829,7 @@ namespace banana
  		std::string right = src->clockText();
  		float bat = src->battery();
  		if (bat >= 0) right += std::string(src->charging() ? "   Charging " : "   ") + std::to_string((int)std::lround(bat * 100)) + "%";
@@ -1842,7 +1847,7 @@ index d949fa44..9fab4c43 100644
  		// the cartridge, sliding in from the side it came from; it drops away when the game starts
  		float e = ease((float)((now - heroAt) / 280.0));
  		float dx = (1 - e) * 36 * heroDir, dy = 0, alpha = 0.35f + 0.65f * e;
-@@ -833,7 +834,7 @@ namespace banana
+@@ -837,7 +838,7 @@ namespace banana
  			float t = (float)((now - launchAt) / 560.0);
  			dy = t * t * 520;
  		}
@@ -1850,8 +1855,8 @@ index d949fa44..9fab4c43 100644
 +		float cx = width / 4 + 16 + dx;
  		// as tall as HERO_H, or narrower for a wide cartridge (an N64's, a SNES's): it stays left of the words
  		float heroH = std::min(HERO_H, 285 / (cartAspect(it.system) * 1.12f));
- 		const CartTex* hero = cart(it, (int)std::lround(X(heroH)), -28, 9);
-@@ -870,7 +871,7 @@ namespace banana
+ 		Item heroIt = it;
+@@ -876,7 +877,7 @@ namespace banana
  		shadow(cx, TOP_FLOOR + 2, footW * 0.78f, 0.55f * alpha * (falling ? std::max(0.0f, 1 - dy / 40) : 1));	// (where it touches)
  		if (hero) drawCart(*hero, cx, TOP_FLOOR + dy, 0, 1, alpha, !falling);
  		// the words, right of it
@@ -1861,17 +1866,18 @@ index d949fa44..9fab4c43 100644
  		y += 26;
  		if (fBold)	// (no fonts: no words, rather than a crash)
 diff --git a/ui/src/kms.cpp b/ui/src/kms.cpp
-index 4a989cce..404fdaa2 100644
+index ca15492d..26066adc 100644
 --- a/ui/src/kms.cpp
 +++ b/ui/src/kms.cpp
-@@ -1,4 +1,6 @@
+@@ -1,5 +1,7 @@
  #include "kms.h"
+ #include "kms_retry.h"
 +#include "scanout.h"
 +#include "plane-selection.h"
  #include <algorithm>
  #include <cerrno>
  #include <cmath>
-@@ -40,19 +42,19 @@ namespace banana
+@@ -60,19 +62,19 @@ namespace banana
  	}
  
  	// a CRTC's primary plane: the one its pictures are on now, else a primary one it can use (0: none)
@@ -1894,7 +1900,7 @@ index 4a989cce..404fdaa2 100644
  			if (drmModeObjectProperties* pp = drmModeObjectGetProperties(fd, pl->plane_id, DRM_MODE_OBJECT_PLANE))
  			{
  				for (uint32_t k = 0; k < pp->count_props; k++)
-@@ -63,13 +65,12 @@ namespace banana
+@@ -83,13 +85,12 @@ namespace banana
  					}
  				drmModeFreeObjectProperties(pp);
  			}
@@ -1910,7 +1916,7 @@ index 4a989cce..404fdaa2 100644
  	}
  
  	// a free overlay plane the CRTC can use (none in use by anything: fb 0), for the lease: the game's frontend draws
-@@ -104,14 +105,14 @@ namespace banana
+@@ -124,14 +125,14 @@ namespace banana
  		return plane;
  	}
  
@@ -1928,7 +1934,7 @@ index 4a989cce..404fdaa2 100644
  		drm_mode_map_dumb m = {};
  		m.handle = b.handle;
  		if (drmIoctl(fd, DRM_IOCTL_MODE_MAP_DUMB, &m)) return false;
-@@ -133,6 +134,17 @@ namespace banana
+@@ -153,6 +154,17 @@ namespace banana
  	bool Display::open(const std::string& top, std::string& err)
  	{
  		close();
@@ -1946,7 +1952,7 @@ index 4a989cce..404fdaa2 100644
  		std::vector<std::string> cards;
  		if (DIR* d = opendir("/dev/dri"))
  		{
-@@ -144,6 +156,7 @@ namespace banana
+@@ -164,6 +176,7 @@ namespace banana
  		// the panels' connector type from the top one's name ("DSI-2"; "Virtual-2" on QEMU's virtio GPU)
  		std::string type = top.substr(0, top.find('-'));
  		err = "no DRM device with two connected " + type + " panels";
@@ -1954,7 +1960,7 @@ index 4a989cce..404fdaa2 100644
  		for (auto& path : cards)
  		{
  			int f = ::open(path.c_str(), O_RDWR | O_CLOEXEC);
-@@ -158,7 +171,9 @@ namespace banana
+@@ -178,7 +191,9 @@ namespace banana
  				drmModeConnector* c = drmModeGetConnector(f, res->connectors[i]);
  				if (!c) continue;
  				const char* tn = drmModeGetConnectorTypeName(c->connector_type);
@@ -1965,16 +1971,16 @@ index 4a989cce..404fdaa2 100644
  				{
  					// the mode: the kernel command line's (video=<connector>:<mode>) first, then the panel's preferred one
  					drmModeModeInfo mode = c->modes[0];
-@@ -180,8 +195,6 @@ namespace banana
+@@ -200,8 +215,6 @@ namespace banana
  					}
  					if (crtc)
  					{
 -						char name[32];
 -						snprintf(name, sizeof name, "%s-%u", tn, c->connector_type_id);
  						used.push_back(crtc);
- 						found.push_back({ c->connector_id, crtc, mode, top == name, modes });
+ 						found.push_back({ c->connector_id, crtc, mode, top == name, modes, name });
  					}
-@@ -195,10 +208,10 @@ namespace banana
+@@ -215,10 +228,10 @@ namespace banana
  			if (found[1].top) std::swap(found[0], found[1]);
  			// the panels' preferred modes differ (a display that isn't the RG DS's pair): the bottom one takes the top's
  			// size when it has it
@@ -1987,7 +1993,7 @@ index 4a989cce..404fdaa2 100644
  			{
  				err = "the two panels have different modes";
  				::close(f);
-@@ -209,16 +222,31 @@ namespace banana
+@@ -229,17 +242,32 @@ namespace banana
  			// as its modesets are queued (a second at most)
  			masterAtOpen = handOver;
  			for (int t = 0; !handOver && t < 100; t++) { if (drmSetMaster(fd) == 0) { masterAtOpen = true; break; } usleep(10000); }
@@ -2004,6 +2010,7 @@ index 4a989cce..404fdaa2 100644
  			{
  				p[s] = Panel();
  				p[s].conn = found[s].conn; p[s].crtc = found[s].crtc;
+ 				p[s].connName = found[s].name;
  				memcpy(p[s].mode, &found[s].mode, sizeof p[s].mode);
 -				if (!makeBuf(p[s].buf[0]) || !makeBuf(p[s].buf[1])) { err = "can't make scanout buffers"; close(); return false; }
 +				p[s].width = found[s].mode.hdisplay; p[s].height = found[s].mode.vdisplay;
@@ -2022,7 +2029,7 @@ index 4a989cce..404fdaa2 100644
  			return true;
  		}
  		return false;
-@@ -238,14 +266,16 @@ namespace banana
+@@ -259,14 +287,16 @@ namespace banana
  		drmModeAtomicReq* req[2] = {};
  		uint32_t blob[2] = {};
  		bool ok = true;
@@ -2041,19 +2048,16 @@ index 4a989cce..404fdaa2 100644
  			ok = plane && modeId && active && connCrtc && !drmModeCreatePropertyBlob(fd, p[s].mode, sizeof p[s].mode, &blob[s]);
  			req[s] = drmModeAtomicAlloc();
  			ok = ok && req[s] && drmModeAtomicAddProperty(req[s], p[s].crtc, modeId, blob[s]) >= 0 &&
-@@ -319,7 +349,10 @@ namespace banana
+@@ -385,7 +415,7 @@ namespace banana
  		drmSetMaster(fd);
  		if (leased < 0) planesUpright(fd);
  		for (int s = 0; s < 2; s++)
--			if (s != leased) drmModeSetCrtc(fd, p[s].crtc, p[s].buf[p[s].front].fb, 0, 0, &p[s].conn, 1, (drmModeModeInfo*)p[s].mode);
-+			if (s != leased && drmModeSetCrtc(fd, p[s].crtc, p[s].buf[p[s].front].fb, 0, 0, &p[s].conn, 1, (drmModeModeInfo*)p[s].mode)) {
-+				failedSets++;
-+				fprintf(stderr, "banana-ui: display: screen %d initial/restore modeset failed: %s\n", s, strerror(errno));
-+			}
+-			if (s != leased) setCrtc(s, p[s].buf[p[s].front].fb, "restore");
++			if (s != leased && !setCrtc(s, p[s].buf[p[s].front].fb, "restore")) failedSets++;
  		pending = 0;
  	}
  
-@@ -420,7 +453,7 @@ namespace banana
+@@ -500,7 +530,7 @@ namespace banana
  		bool any = false;
  		for (int s = 0; s < 2; s++)
  		{
@@ -2062,7 +2066,7 @@ index 4a989cce..404fdaa2 100644
  			Panel& pn = p[s];
  			// the hidden buffer missed what changed since it was shown: this frame's part and the last frame's
  			int back = pn.front ^ 1;
-@@ -428,13 +461,17 @@ namespace banana
+@@ -508,12 +538,26 @@ namespace banana
  			d.add(pn.missed[back]);
  			pn.missed[back] = Damage();
  			d.x0 = std::max(d.x0, 0); d.y0 = std::max(d.y0, 0);
@@ -2073,18 +2077,26 @@ index 4a989cce..404fdaa2 100644
  			Buf& bf = pn.buf[back];
  			// only the columns that changed: the scanout buffer is uncached, every byte written costs
  			size_t n = (size_t)(d.x1 - d.x0) * 4;
--			for (int y = d.y0; y < d.y1; y++)
--				memcpy(bf.map + (size_t)y * bf.pitch + (size_t)d.x0 * 4, screens[s] + (size_t)y * W + d.x0, n);
+-			if (s == softScreen)
 +			if (pn.rotation || pn.width != sw || pn.height != H)
-+				fitScanout(bf.map, bf.pitch, pn.width, pn.height, pn.rotation, screens[s], sw, H);
-+			else
-+				for (int y = d.y0; y < d.y1; y++)
-+					memcpy(bf.map + (size_t)y * bf.pitch + (size_t)d.x0 * 4, screens[s] + (size_t)y * sw + d.x0, n);
- 			pn.missed[pn.front] = dmg[s];	// the buffer going hidden misses this frame
- 			if (drmModePageFlip(fd, pn.crtc, bf.fb, DRM_MODE_PAGE_FLIP_EVENT, &pending) == 0)
++			{
++				if (s == softScreen)
++				{
++					static thread_local std::vector<uint32_t> corrected;
++					corrected.resize((size_t)sw * H);
++					for (int y = 0; y < H; y++)
++						softTable.row(corrected.data() + (size_t)y * sw, screens[s] + (size_t)y * W, sw);
++					fitScanout(bf.map, bf.pitch, pn.width, pn.height, pn.rotation, corrected.data(), sw, H);
++				}
++				else
++					fitScanout(bf.map, bf.pitch, pn.width, pn.height, pn.rotation, screens[s], sw, H);
++			}
++			else if (s == softScreen)
  			{
+ 				// (the screen without the colour table, corrected here: a row at a time into cached memory, then copied out
+ 				// as before, the scanout buffer being uncached)
 diff --git a/ui/src/kms.h b/ui/src/kms.h
-index 351a9898..e7f8d6a7 100644
+index 0544afbe..8a7f42dc 100644
 --- a/ui/src/kms.h
 +++ b/ui/src/kms.h
 @@ -26,7 +26,8 @@ namespace banana
@@ -2114,22 +2126,27 @@ index 351a9898..e7f8d6a7 100644
  		// the display controller's interrupt storm (VOP2 POST_BUF_EMPTY, a panel's scanout underflowing ~100k times a
  		// second, seen after RetroArch's leased panel was given back): measured over 200 ms, and when it storms both
  		// CRTCs are switched off and on again, the one thing that ends it. The rate after, or -1 when it was calm.
-@@ -66,11 +70,13 @@ namespace banana
+@@ -67,8 +71,10 @@ namespace banana
  
  	private:
  		struct Buf { uint32_t handle = 0, fb = 0, pitch = 0; uint64_t size = 0; uint8_t* map = nullptr; };
--		struct Panel { uint32_t conn = 0, crtc = 0; uint8_t mode[68]; Buf buf[2]; int front = 0; Damage missed[2]; };
-+		struct Panel { uint32_t conn = 0, crtc = 0; uint8_t mode[68]; Buf buf[2]; int front = 0; Damage missed[2]; int width = 0, height = 0, rotation = 0; };
+-		struct Panel { uint32_t conn = 0, crtc = 0; std::string connName; uint8_t mode[68]; Buf buf[2]; int front = 0; Damage missed[2]; int setFails = 0; };
++		struct Panel { uint32_t conn = 0, crtc = 0; std::string connName; uint8_t mode[68]; Buf buf[2]; int front = 0; Damage missed[2]; int setFails = 0; int width = 0, height = 0, rotation = 0; };
  		int fd = -1, W = 0, H = 0, pending = 0, leased = -1;
 +		bool menuOwnsLeased = false;
 +		int canvasW[2] = {};
+ 		// the screen colours asked for, and the screen whose frames present() corrects (the second one corrected: #74)
+ 		ScreenColors colors;
+ 		int softScreen = -1;
+@@ -76,7 +82,7 @@ namespace banana
+ 		std::string applyColors(int prefer);
  		int lightWaiting = 0;	// lightBoth's flips still to come (a member: an event late past its wait lands here)
  		Panel p[2];
 -		bool makeBuf(Buf& b);
 +		bool makeBuf(Buf& b, int width, int height);
  		bool lightBoth();
+ 		bool setCrtc(int s, uint32_t fb, const char* op);
  		void freeBuf(Buf& b);
- 	};
 diff --git a/ui/src/layout.cpp b/ui/src/layout.cpp
 index 35c83b02..7f7cb701 100644
 --- a/ui/src/layout.cpp
@@ -2153,10 +2170,9 @@ index 35c83b02..7f7cb701 100644
  				m->be->beginScreen(screen);
  				Scope ss;
 diff --git a/ui/src/main.cpp b/ui/src/main.cpp
-index 65a057ed..e22517f9 100644
 --- a/ui/src/main.cpp
 +++ b/ui/src/main.cpp
-@@ -22,6 +22,7 @@
+@@ -23,6 +23,7 @@
  #include "arrival.h"
  #include "lang.h"
  #include "settings.h"
@@ -2164,17 +2180,17 @@ index 65a057ed..e22517f9 100644
  #include "complink.h"
  #include "nds/overlay.h"
  #include "nds/pages_page.h"
-@@ -285,6 +286,7 @@ struct Options
+@@ -371,6 +372,7 @@
  	std::string systems = "/etc/banana/systems.conf", roms = "/data/roms", data = "/data/banana";
  	std::string top = "DSI-2", touch = "fe5e0000.i2c";
  	std::string headless, script;
 +	int topWidth = 0;
  	std::string theme;		// --theme FILE: that theme's .json instead of the settings' (a theme being made)
+ 	std::string brand;		// --brand TEXT: beside the logo, as the device's version file makes it ("Alpha 0.5.3"; headless)
  	int w = 640, h = 480;
- };
-@@ -369,6 +371,31 @@ static bool openPage(Settings& st, const std::string& page)
- template <class H, class U> static void backFromGame(H& lib, U& ui, int game)
+@@ -526,6 +528,31 @@
  {
+ 	if (lib.takeRowMoved()) ui.dataChanged();	// (a game inside a group's tile started by its path: that group's row)
  	const int sys = lib.currentShelf();
 +	// PortMaster installs/removes shortcuts while the UI is paused. Refresh on
 +	// return even inside the Ports list: the background watcher waits for HOME.
@@ -2204,7 +2220,7 @@ index 65a057ed..e22517f9 100644
  	if (sys >= 0 && sys < lib.systemCount() && lib.system(sys).app) ui.setHome(sys);
  	else ui.setLibrary(sys, game);
  }
-@@ -859,7 +886,7 @@ static int ndsPresenterTest(const std::string& file, const std::string& out, boo
+@@ -1299,7 +1326,7 @@
  
  static int runHeadless(const Options& o, Host& lib, const std::string& variant, const std::string& theme)
  {
@@ -2213,7 +2229,7 @@ index 65a057ed..e22517f9 100644
  	std::string layout = themePath(theme);
  	std::unique_ptr<Menu> uiPtr(theme == "carts" ? (Menu*)new CartMenu(&lib, &be, o.banana + "/fonts", o.h / 480.0f)
  		: isLayoutTheme(layout) ? (Menu*)new LayoutMenu(&lib, &be, layout, o.h / 480.0f, o.assets + "/fonts", o.banana + "/fonts")
-@@ -871,10 +898,11 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant,
+@@ -1311,10 +1338,11 @@
  	auto settle = [&] { ui.update(now); ui.finishWork(); ui.update(now); };
  	auto save = [&](int s, const std::string& path)
  	{
@@ -2228,7 +2244,7 @@ index 65a057ed..e22517f9 100644
  	};
  	ui.setHome(0);
  	Settings settings(&be, o.assets, o.data, o.h / 480.0f, variant);
-@@ -1036,8 +1064,8 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant,
+@@ -1631,8 +1659,8 @@
  			static bool loaded = false;
  			if (!loaded)
  			{
@@ -2239,7 +2255,7 @@ index 65a057ed..e22517f9 100644
  				sp.draw(be.canvas(0), be.canvas(1), Splash::INTRO_END, true);
  				ar.setStart(be.pixels(0), be.pixels(1));
  				settings.renderCard("Welcome to", "", 174, 26);
-@@ -1444,9 +1472,9 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant,
+@@ -2088,9 +2116,9 @@
  			// splash <name> <ms> [ready]: the boot animation at that time
  			std::string name; double t = 0; int ready = 0;
  			cs >> name >> t >> ready;
@@ -2251,7 +2267,7 @@ index 65a057ed..e22517f9 100644
  			sp.draw(be.canvas(0), be.canvas(1), t, ready != 0);
  			if (!save(0, o.headless + name + "-top.png") || !save(1, o.headless + name + "-bot.png")) return 1;
  			logf("splash %s at %.0f ms", name.c_str(), t);
-@@ -1456,9 +1484,9 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant,
+@@ -2100,9 +2128,9 @@
  			// outro <name> <ms>: the shutdown animation at that time
  			std::string name; double t = 0;
  			cs >> name >> t;
@@ -2263,7 +2279,7 @@ index 65a057ed..e22517f9 100644
  			sp.onCue = [](const std::string& n) { logf("outro cue %s", n.c_str()); };
  			sp.drawOutro(be.canvas(0), be.canvas(1), t);
  			if (!save(0, o.headless + name + "-top.png") || !save(1, o.headless + name + "-bot.png")) return 1;
-@@ -1592,13 +1620,13 @@ static void showFrame(Display& disp, SoftBackend& be, int sig)
+@@ -2262,13 +2290,13 @@
  	waitFlips(disp, sig);
  }
  
@@ -2279,7 +2295,7 @@ index 65a057ed..e22517f9 100644
  	{
  		while (!ready) usleep(2000);
  		return;
-@@ -1624,14 +1652,14 @@ struct Iris
+@@ -2294,14 +2322,14 @@
  	Display& disp;
  	SoftBackend& be;
  	int W, H, block;
@@ -2297,7 +2313,7 @@ index 65a057ed..e22517f9 100644
  		block = std::max(1, (int)std::lround(2 * H / 480.0f));
  		full = std::sqrt((float)(W * W + H * H)) / 2 + block;	// the corners
  	}
-@@ -1639,12 +1667,14 @@ struct Iris
+@@ -2309,12 +2337,14 @@
  	{
  		for (int sc = 0; sc < 2; sc++)
  		{
@@ -2313,7 +2329,7 @@ index 65a057ed..e22517f9 100644
  				int half = h2 > 0 ? (int)(std::sqrt(h2) / block) * block : -1;
  				int xa = half < 0 ? W : std::max(0, W / 2 - half), xb = half < 0 ? W : std::min(W, W / 2 + half);
  				for (int y = y0; y < std::min(H, y0 + block); y++)
-@@ -1677,7 +1707,7 @@ struct Iris
+@@ -2347,7 +2377,7 @@
  	// the canvas
  	void open(const std::vector<uint32_t>* pic, double holdUntil, double dur)
  	{
@@ -2322,7 +2338,7 @@ index 65a057ed..e22517f9 100644
  		be.invalidate();
  		while (nowMs() < holdUntil) showFrame(disp, be, -1);
  		const double t2 = nowMs();
-@@ -1697,12 +1727,12 @@ struct Iris
+@@ -2367,12 +2397,12 @@
  	void openOn(Menu& ui, double hold, double dur = OPEN)
  	{
  		const double t1 = nowMs();
@@ -2337,7 +2353,7 @@ index 65a057ed..e22517f9 100644
  		open(menu, t1 + hold, dur);
  	}
  };
-@@ -1713,7 +1743,7 @@ static void irisToMenu(Display& disp, SoftBackend& be, Menu& ui)
+@@ -2383,7 +2413,7 @@
  {
  	if (!gSplash.played()) return;
  	Iris iris(disp, be);
@@ -2346,7 +2362,7 @@ index 65a057ed..e22517f9 100644
  	// the menu's first frame drawn now, before the circle closes (its first draw takes ~130 ms: the glyphs and boxes
  	// made; with the splash's last frame still and on screen that wait doesn't show), the splash's put back
  	ui.update(nowMs());
-@@ -1741,7 +1771,6 @@ static void fadeSteps(Display& disp, SoftBackend& be, const std::vector<uint32_t
+@@ -2411,7 +2441,6 @@
  {
  	const int steps = std::abs(to - from), dir = to > from ? 1 : -1;
  	if (!steps) return;
@@ -2354,7 +2370,7 @@ index 65a057ed..e22517f9 100644
  	const double t0 = nowMs();
  	int shown = from;
  	for (;;)
-@@ -1755,6 +1784,7 @@ static void fadeSteps(Display& disp, SoftBackend& be, const std::vector<uint32_t
+@@ -2425,6 +2454,7 @@
  			for (int sc = 0; sc < 2; sc++)
  			{
  				uint32_t* d = be.canvas(sc);
@@ -2362,7 +2378,7 @@ index 65a057ed..e22517f9 100644
  				const uint32_t* sp = pic[sc].data();
  				if (k >= 255) std::copy(sp, sp + n, d);
  				else if (k == 0) std::fill(d, d + n, 0xff000000u);
-@@ -1769,8 +1799,7 @@ static void fadeSteps(Display& disp, SoftBackend& be, const std::vector<uint32_t
+@@ -2439,8 +2469,7 @@
  
  static void grab(SoftBackend& be, std::vector<uint32_t>* pic)
  {
@@ -2372,7 +2388,7 @@ index 65a057ed..e22517f9 100644
  }
  
  // The first boot's arrival (arrival.h), from the boot animation's last frame to black. A or START skips to the setup;
-@@ -1778,11 +1807,13 @@ static void grab(SoftBackend& be, std::vector<uint32_t>* pic)
+@@ -2448,11 +2477,13 @@
  static void playArrival(Display& disp, SoftBackend& be, const Options& o, Input& input, Sound& sound, Settings& sv, int sig,
  	const std::function<void()>& frameTick)
  {
@@ -2387,10 +2403,10 @@ index 65a057ed..e22517f9 100644
  	sv.renderCard("Welcome to", "", 174, 26);
 -	a.setCaption(be.pixels(0));
 +	topArrival.setCaption(be.pixels(0));
- 	a.onCue = [&sound](const std::string& c) { sound.play(c == "burst" ? "ready" : "fav"); };
+ 	a.onCue = [&sound](const std::string& c) { sound.playBase(c == "burst" ? "ready" : "fav"); };
  	const double t0 = nowMs();
  	const int flips0 = disp.failedFlips, sets0 = disp.failedSets, unsent0 = gUnsent;
-@@ -1821,7 +1852,8 @@ static void playArrival(Display& disp, SoftBackend& be, const Options& o, Input&
+@@ -2491,7 +2522,8 @@
  		if (a.still(t)) { usleep(4000); last = -1; continue; }
  		frameTick();	// (the CPU's clock up while it moves, as for the menu's animations)
  		double d0 = nowMs();
@@ -2400,15 +2416,15 @@ index 65a057ed..e22517f9 100644
  		double dd = nowMs() - d0;
  		showFrame(disp, be, -1);
  		double now = nowMs();
-@@ -1891,12 +1923,12 @@ static void welcomeToMenu(Display& disp, SoftBackend& be, Menu& ui, Settings& sv
- // frame, and the animation plays backwards to black (Splash::drawOutro). ~1.9 s: rcK gives the menu 3 s to go.
+@@ -2561,12 +2593,12 @@
+ // frame, and the animation plays backwards to black (Splash::drawOutro). ~1.9 s: rcK gives the menu up to 6 s to go.
  static void playOutro(Display& disp, SoftBackend& be, const Options& o, const std::string& variant, Sound& sound)
  {
 -	Splash sp;
 -	if (!sp.load(o.splash, o.banana + "/banana-48.png", variant, be.width(), be.height())) return;
 +	PanelSplash sp;
 +	if (!sp.load(o.splash, o.banana + "/banana-48.png", variant, be.width(), be.height(), be.width(0))) return;
- 	sp.onCue = [&sound](const std::string& n) { if (n == "eject") sound.play("back"); };
+ 	sp.onCue = [&sound](const std::string& n) { if (n == "eject") sound.playBase("back"); };	// (the outro: the menu's own)
  	Iris iris(disp, be);
 -	std::vector<uint32_t> was[2] = { std::vector<uint32_t>(be.pixels(0), be.pixels(0) + iris.n), std::vector<uint32_t>(be.pixels(1), be.pixels(1) + iris.n) };
 -	std::vector<uint32_t> first[2] = { std::vector<uint32_t>(iris.n), std::vector<uint32_t>(iris.n) };
@@ -2417,7 +2433,7 @@ index 65a057ed..e22517f9 100644
  	sp.drawOutro(first[0].data(), first[1].data(), 0);
  	iris.close(was, 280);
  	iris.open(first, nowMs() + Iris::HOLD, 300);
-@@ -1916,7 +1948,7 @@ static void playOutro(Display& disp, SoftBackend& be, const Options& o, const st
+@@ -2586,7 +2618,7 @@
  static void irisFromGame(Display& disp, SoftBackend& be, Menu& ui)
  {
  	Iris iris(disp, be);
@@ -2426,15 +2442,15 @@ index 65a057ed..e22517f9 100644
  	be.invalidate();
  	showFrame(disp, be, -1);
  	iris.openOn(ui, 40, Iris::GAME_OPEN);
-@@ -2119,6 +2151,7 @@ int main(int argc, char** argv)
+@@ -2789,6 +2821,7 @@
  		else if (a == "--data") o.data = next();
  		else if (a == "--headless") o.headless = next();
  		else if (a == "--script") o.script = next();
 +		else if (a == "--top-width") o.topWidth = atoi(next().c_str());
  		else if (a == "--theme") o.theme = next();
+ 		else if (a == "--brand") o.brand = next();
  		else if (a == "--size") { std::string s = next(); if (sscanf(s.c_str(), "%dx%d", &o.w, &o.h) != 2) { logf("bad size"); return 2; } }
- 		else { logf("unknown option %s", a.c_str()); return 2; }
-@@ -2167,6 +2200,15 @@ int main(int argc, char** argv)
+@@ -2841,6 +2874,15 @@
  		std::ifstream("/etc/banana/version") >> v;
  		std::ifstream sf("/etc/banana/stage"); std::string st; if (std::getline(sf, st) && !st.empty()) stage = st;
  		if (!v.empty()) rnds::brandNote = stage + " " + v.substr(0, v.find('-'));
@@ -2447,10 +2463,10 @@ index 65a057ed..e22517f9 100644
 +			if (tag.compare(0, 5, "alpha") == 0 && tag.size() > 5)
 +				rnds::brandNote = "Alpha " + tag.substr(5);
 +		}
+ 		if (!o.brand.empty()) rnds::brandNote = o.brand;
  	}
  	Host lib(o.systems, o.roms, o.data, o.assets);
- 	lib.motion = settings["motion"] != "off";
-@@ -2201,7 +2243,7 @@ int main(int argc, char** argv)
+@@ -2879,7 +2921,7 @@
  		if (tries >= 100) { logf("%s", err.c_str()); return 1; }
  		usleep(50000);
  	}
@@ -2458,8 +2474,8 @@ index 65a057ed..e22517f9 100644
 +	SoftBackend be(disp.width(), disp.height(), disp.width(0));
  	logf("panels %dx%d%s", disp.width(), disp.height(), disp.masterAtOpen ? "" : " (the display's master still held by another program: taken at the first frame)");
  	bootMark("banana-ui: panels open");
- 	// the screen colours (Settings > Display & sound > Screen colours): the one colour table, on the screen it corrects
-@@ -2288,6 +2330,10 @@ int main(int argc, char** argv)
+ 	// the screen colours (Settings > Look & sound > Screen colours): each screen's own (the one colour table on one)
+@@ -2972,6 +3014,10 @@
  	input.open(o.touch, disp.width(), disp.height());
  	float scale = disp.height() / 480.0f;
  	Settings settingsView(&be, o.assets, o.data, scale, variant);
@@ -2469,8 +2485,8 @@ index 65a057ed..e22517f9 100644
 +    };
  	settingsView.thumbArgs = "--assets " + shellQuote(o.assets) + " --splash " + shellQuote(o.splash) + " --banana " + shellQuote(o.banana) +
  		" --systems " + shellQuote(o.systems) + " --roms " + shellQuote(o.roms);	// (the theme gallery's pictures)
- 	settingsView.setSystems(shelfSystems(lib));
-@@ -2370,6 +2416,17 @@ int main(int argc, char** argv)
+ 	settingsView.setSystems(shelfSystems(lib), gameSystems(lib));
+@@ -3083,6 +3129,17 @@
  	std::string osdLabel;
  	int osdPercent = 0;
  	double osdUntil = 0;
@@ -2488,26 +2504,36 @@ index 65a057ed..e22517f9 100644
  	// the games being read again (QA: after an update the game list was empty for a while, then everything came, and
  	// nothing said the menu was at work): a pop-up while the second SD card is being mounted (sd2 marks it) and while
  	// a change on the card waits for the list to be read again (2 s after the copying went quiet; on the home screen)
-@@ -2383,15 +2440,15 @@ int main(int argc, char** argv)
- 	};
+@@ -3100,12 +3157,16 @@
+ 	gate.log = [](const std::string& s) { logf("%s", s.c_str()); };
  	be.overlay = [&](int screen)
  	{
+-		if (screen == gameNoticeScreen) { drawNotice(nowMs()); return; }
 -		if (screen != 0) return;
  		double t = nowMs();
-+		if (screen != 0) { if (screen == osdScreen && osdUntil > t) settingsView.level(osdLabel, osdPercent, screen); return; }
++		if (screen != 0)
++		{
++			if (screen == gameNoticeScreen) { drawNotice(t); return; }
++			if (screen == osdScreen && osdUntil > t) settingsView.level(osdLabel, osdPercent, screen);
++			return;
++		}
  		// the flight recorder recording (bananad's /run/banana/recording): a small red dot in the top corner
  		if (access("/run/banana/recording", F_OK) == 0)
 -			be.fill(std::round(disp.width() - 16 * scale), std::round(6 * scale), std::round(6 * scale), std::round(6 * scale), rnds::Color::hex(0xff3b30));
 +			be.fill(std::round(disp.width(0) - 16 * scale), std::round(6 * scale), std::round(6 * scale), std::round(6 * scale), rnds::Color::hex(0xff3b30));
- 		if (low.showing(t)) settingsView.notice(low.title, low.body, low.percent);
+ 		if (!settingsView.isOpen()) drawTimeLeft(lib, *ui, settingsView);	// (under the notices)
+ 		if (drawNotice(t)) {}
+ 		std::string gl1, gl2;
+@@ -3114,7 +3175,7 @@
  		else if (bsNotice.showing(t)) settingsView.banner(bsNotice.title, bsNotice.body, bsNotice.sign, bsNotice.accent);
  		else if (fetchNotice.showing(t)) settingsView.banner(fetchNotice.title, fetchNotice.body, fetchNotice.sign, fetchNotice.accent);
+ 		else if (gameEnd.showing(t)) settingsView.banner(gameEnd.title, gameEnd.body, gameEnd.sign, gameEnd.accent);
 -		else if (osdUntil > t) settingsView.level(osdLabel, osdPercent);
 +		else if (osdScreen == 0 && osdUntil > t) settingsView.level(osdLabel, osdPercent);
  		else if (int k = looking())
  			settingsView.popup(k == 2 ? "Reading the second SD card" : "Looking for games",
  				k == 2 ? "Its games join the list in a moment" : ui->view() == rnds::UI::HOME ? "The game list is updated in a moment"
-@@ -2475,6 +2532,7 @@ int main(int argc, char** argv)
+@@ -3208,6 +3269,7 @@
  			break;
  		}
  		case Settings::REBOOT: logf("restarting"); recordEvent("menu", "restart (Settings)"); kill(1, SIGTERM); break;		// busybox init: SIGTERM reboots
@@ -2515,7 +2541,7 @@ index 65a057ed..e22517f9 100644
  		case Settings::POWEROFF: logf("shutting down"); recordEvent("menu", "shut down (Settings)"); kill(1, SIGUSR2); break;	// and SIGUSR2 powers off
  		default: break;
  		}
-@@ -2612,6 +2670,7 @@ int main(int argc, char** argv)
+@@ -3425,6 +3487,7 @@
  	auto gamePanel = [&](pid_t pid, int& status, int gameScreen, int cmdFd, int outFd, const std::string& title, const std::string& sysName)
  	{
  		const int panelScreen = 1 - gameScreen;
@@ -2523,12 +2549,12 @@ index 65a057ed..e22517f9 100644
  		// the GBA Pokémon companion's pages (gba/panel.h, their data gba/host.h): every game the companion opens
  		std::unique_ptr<gba::Host> gbaHost;
  		if (outFd >= 0 && companion.active())
-@@ -2638,12 +2697,27 @@ int main(int argc, char** argv)
- 		// much longer before it saw it
+@@ -3476,12 +3539,27 @@
  		const int pidFd = (int)syscall(SYS_pidfd_open, pid, 0);
  		bool linkSeen = false, pipeWarned = false;
-+        bool levelWasShown = false;
-+        bool panelFnHeld = false;
+ 		const int offAt = shutdownPercent(o.data);	// (the low-battery notice's: read once a game, not every 100 ms)
++		bool levelWasShown = false;
++		bool panelFnHeld = false;
  		for (;;)
  		{
  			pid_t w = waitpid(pid, &status, WNOHANG);
@@ -2552,7 +2578,7 @@ index 65a057ed..e22517f9 100644
  			if (outFd >= 0)
  			{
  				// the companion's reads of the game's memory, on RetroArch's stdin beside the tiles' commands
-@@ -2713,10 +2787,19 @@ int main(int argc, char** argv)
+@@ -3562,10 +3640,19 @@
  			int outAt = -1, pidAt = -1;
  			fds[nf++] = { disp.pollFd(), POLLIN, 0 };
  			for (int i = 0; i < ni; i++) fds[nf++] = { in[i], POLLIN, 0 };
@@ -2572,7 +2598,7 @@ index 65a057ed..e22517f9 100644
  			if (fds[0].revents & POLLIN) disp.handleEvents();
  			if (outAt >= 0 && (fds[outAt].revents & POLLIN))
  			{
-@@ -2739,6 +2822,13 @@ int main(int argc, char** argv)
+@@ -3588,6 +3675,13 @@
  					{
  						// the buttons are the game's; F and a Companion button (the back button's job by default) also
  						// switch the panel between its menu and the companion
@@ -2586,35 +2612,33 @@ index 65a057ed..e22517f9 100644
  						if (ev.type == InputEvent::PRESS)
  						{
  							std::lock_guard<std::mutex> l(worker.uiLock);
-@@ -2778,6 +2868,7 @@ int main(int argc, char** argv)
- 					});
+@@ -3619,6 +3713,7 @@
  		}
  		if (pidFd >= 0) ::close(pidFd);
+ 		gameNoticeScreen = -1;
 +		osdScreen = 0;
  		if (gbaHost)
  		{
  			// (before gbaHost goes: the panel's pages let go of it; the Session saves the journey as it stops)
-@@ -2825,14 +2916,17 @@ int main(int argc, char** argv)
- 		bool ra = sd.run.find("run-retroarch") != std::string::npos || sd.run.find("run-ps1") != std::string::npos ||
- 			sd.run.find("run-bananafront") != std::string::npos ||
- 			(sd.run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
--		bool panel = ra && settings["retroarch_panel"] != "off" && disp.isOpen();
+@@ -3731,6 +3826,9 @@
+ 			i = settings.find(key);
+ 			return i == settings.end() ? "" : i->second;
+ 		};
 +		// Native KMS uses the inherited DRM lease through the OS lease shim.
-+        std::string launchBoard;
-+        std::ifstream("/etc/banana/board") >> launchBoard;
-+        bool panel = ra && settings["retroarch_panel"] != "off" && disp.isOpen();
++		std::string launchBoard;
++		std::ifstream("/etc/banana/board") >> launchBoard;
+ 		bool panel = ra && own("retroarch_panel") != "off" && disp.isOpen();
  		int gameScreen = 0, leaseFd = -1, cmdFd = -1, outFd = -1;
  		const char* OUT = "/run/banana/retroarch.out";	// RetroArch's stdout, for the Pokémon companion
- 		if (panel)
- 		{
- 			// the panel RetroArch is set to use (Settings > Other systems > Screen: video_monitor_index 2 the top, 1 the
- 			// bottom)
--			gameScreen = getConfValue("/data/retroarch/retroarch.cfg", "video_monitor_index", "2") == "1" ? 1 : 0;
-+			gameScreen = launchBoard == "duolite" ? 0 : getConfValue("/data/retroarch/retroarch.cfg", "video_monitor_index", "2") == "1" ? 1 : 0;
+@@ -3742,6 +3840,7 @@
+ 			// (or the system's own screen: ra_screen.<system>, top or bottom)
+ 			const std::string screen = own("ra_screen");
+ 			if (screen == "top") gameScreen = 0; else if (screen == "bottom") gameScreen = 1;
++			else if (launchBoard == "duolite") gameScreen = 0;
  			leaseFd = disp.lease(gameScreen);
  			unlink(FIFO);
  			unlink("/run/banana/retroarch.log");	// (the last game's: the panel must not read it as this one's)
-@@ -2881,13 +2975,14 @@ int main(int argc, char** argv)
+@@ -3799,14 +3898,15 @@
  		bool gcOn = !pkOn && panel && settings["game_companion"] == "on" &&
  			((access("/data/banana/companions", F_OK) == 0 && gameComp.open(rom, "/data/banana/companions", sd.id)) ||
  				gameComp.open(rom, "/usr/share/banana/companions", sd.id));	// (the card's own first)
@@ -2625,13 +2649,14 @@ index 65a057ed..e22517f9 100644
  			if (mkfifo(OUT, 0600) == 0) outFd = ::open(OUT, O_RDWR | O_NONBLOCK | O_CLOEXEC);
  			if (outFd < 0) { logf("companion: no pipe for RetroArch's replies"); companion.close(); gameComp.close(); }
  			else if (pkOn) logf("pokemon companion: %s", companion.game()->name);
--			else logf("game companion: %s (%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str());
-+			else if (gcOn) logf("game companion: %s (%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str());
-+            else logf("original menu: emulator reply channel ready");
+-			else logf("game companion: %s (%s%s%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str(),
++			else if (gcOn) logf("game companion: %s (%s%s%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str(),
+ 				gameComp.game()->translation.empty() ? "" : ", words from ", gameComp.game()->translation.c_str());
++			else logf("original menu: emulator reply channel ready");
  		}
  		// the DS Pokémon companion (alpha; settings.conf nds_companion): no panel of its own beside a DS game, so its
  		// pages go to BananaDS through the companion overlay (nds/overlay.h), which BananaDS shows on the bottom screen
-@@ -3505,21 +3600,7 @@ int main(int argc, char** argv)
+@@ -4569,21 +4669,7 @@
  					// after a wake: the kernel has the panels showing our buffers again; a redraw brings the clock and
  					// the battery up to date (no modeset: that would run the panels' power-on sequence once more)
  					if (c == SIGUSR1) { bottomIdle.activity(nowMs()); std::lock_guard<std::mutex> l(worker.uiLock); be.invalidate(); ui->dataChanged(); dirty = true; batteryDue = true; }
@@ -2654,43 +2679,40 @@ index 65a057ed..e22517f9 100644
  				}
  			}
  			else if (p.fd == roms.fd)
-@@ -3584,7 +3665,7 @@ int main(int argc, char** argv)
+@@ -4649,7 +4735,7 @@
  	}
  	worker.finish();
- 	// not straight after a game: a shutdown from it (the power button held) gives rcK's 3 s to its saves instead
+ 	// not straight after a game: a shutdown from it (the power button held) gives rcK's 6 s to its saves instead
 -	if (shuttingDown && disp.isOpen() && settings["splash"] != "off" && nowMs() - gameEnded > 2000)
 +	if (shuttingDown && access("/run/banana/fast-poweroff", F_OK) != 0 && disp.isOpen() && settings["splash"] != "off" && nowMs() - gameEnded > 2000)
  	{
  		logf("shutdown animation");
  		playOutro(disp, be, o, variant, sound);
 diff --git a/ui/src/settings.cpp b/ui/src/settings.cpp
-index ee1ceffb..3189a0b1 100644
 --- a/ui/src/settings.cpp
 +++ b/ui/src/settings.cpp
-@@ -373,7 +373,7 @@ namespace banana
- 	// Settings > Other systems > each RetroArch system's emulator: the cores that can run it, the image's first (the
- 	// default), shown when installed: in the image (/usr/lib/libretro) or downloaded with RetroArch's Core Downloader
- 	// (/data/retroarch/cores, libretro_directory). run-retroarch looks in the same two places.
+@@ -429,7 +429,7 @@
+ 	// Picture size's choices (Other systems > Picture & sound, and each system's page): ra_scale
+ 	static const std::vector<std::string> SCALE_HINTS = { "As RetroArch has it.", "The game's shape, as large as fits.",
+ 		"Sharp, even pixels at a whole-number size, with a black margin.", "The whole screen. Some games look stretched." };
 -	static const struct RaSystem { const char* id; const char* label; std::vector<std::pair<const char*, const char*>> cores; } RA_SYSTEMS[] = {
 +	static const struct RaSystem { const char* id; const char* label; std::vector<std::pair<const char*, const char*>> cores; bool duoliteOnly = false; } RA_SYSTEMS[] = {
  		{ "gba", "Game Boy Advance", { { "gpsp", "gpSP" }, { "mgba", "mGBA" }, { "bananagba", "BananaGBA" }, { "vba_next", "VBA Next" }, { "vbam", "VBA-M" }, { "meteor", "Meteor" } } },
  		{ "gbc", "Game Boy Color", { { "gambatte", "Gambatte" }, { "mgba", "mGBA" }, { "gearboy", "Gearboy" }, { "tgbdual", "TGB Dual" } } },
  		{ "gb", "Game Boy", { { "gambatte", "Gambatte" }, { "mgba", "mGBA" }, { "gearboy", "Gearboy" }, { "tgbdual", "TGB Dual" } } },
-@@ -385,6 +385,13 @@ namespace banana
- 		{ "zxspectrum", "ZX Spectrum", { { "fuse", "Fuse" } } },
- 		{ "psx", "PlayStation", { { "pcsx_rearmed", "PCSX ReARMed" }, { "swanstation", "SwanStation" }, { "mednafen_psx", "Beetle PSX" } } },
- 		{ "n64", "Nintendo 64", { { "mupen64plus_next", "Mupen64Plus-Next" }, { "parallel_n64", "ParaLLEl N64" } } },
+@@ -473,6 +473,11 @@
+ 		{ "cps2", "CPS-2", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
+ 		{ "cps3", "CPS-3", { { "fbneo", "FinalBurn Neo" }, { "fbalpha2012", "FB Alpha 2012" } } },
+ 		{ "dos", "DOS", { { "dosbox_pure", "DOSBox Pure" }, { "dosbox_core", "DOSBox-core" }, { "dosbox_svn", "DOSBox SVN" } } },
 +		{ "3ds", "Nintendo 3DS", { { "citra", "Citra" } }, true },
 +		{ "psp", "PlayStation Portable", { { "ppsspp", "PPSSPP" } }, true },
 +		{ "dreamcast", "Dreamcast", { { "flycast", "Flycast" } }, true },
-+		{ "mastersystem", "Master System", { { "genesis_plus_gx", "Genesis Plus GX" }, { "picodrive", "PicoDrive" }, { "gearsystem", "Gearsystem" } }, true },
 +		{ "mame", "Arcade (MAME)", { { "mame2003_plus", "MAME 2003-Plus" }, { "mame2003", "MAME 2003" }, { "mame2010", "MAME 2010" }, { "mame", "MAME" } }, true },
-+		{ "amstradcpc", "Amstrad CPC", { { "cap32", "Caprice32" }, { "crocods", "CrocoDS" } }, true },
 +		{ "wii", "Wii", { { "dolphin", "Dolphin" } }, true },
  	};
- 	static bool coreInstalled(const std::string& core)
- 	{
-@@ -409,7 +416,9 @@ namespace banana
+ 	// Per system configurations' rows: "Manufacturer - System", listed by manufacturer then system (arcade boards with no
+ 	// one maker: the name alone)
+@@ -522,7 +527,9 @@
  		return sig;
  	}
  
@@ -2701,23 +2723,24 @@ index ee1ceffb..3189a0b1 100644
  	static int backlightPair(const std::string& path, int i)
  	{
  		int t = 0, b = 0;
-@@ -472,6 +481,12 @@ namespace banana
- 			{ "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, Item::VOLUME);
- 		add(D, "music", "Menu sounds", "The menu's clicks, and the cartridge sound when a game starts.", menu, "sounds", { "On", "Off" }, { "on", "off" });
- 		items.back().hints = { "The menu plays its sounds.", "The menu is silent. Games keep their sound." };
-+		if (board_() == "duolite") {
-+			add(D, "gamepad", "Rumble", "Game vibration for emulators and compatible ports. Off stops the built-in motor everywhere.", power, "rumble",
-+				{ "On", "Off" }, { "yes", "no" });
-+			items.back().hints = { "Games can use the built-in rumble motor.", "The motor stays off, including while a game is running." };
-+		}
-+		add(D, "music", "Microphone test", "Check the microphone level, record five seconds and listen back. Nothing is saved to the card.", "", "mic_test", {}, {}, Item::PAGE);
- 		add(D, "music", "Speaker EQ", "", "", "speaker_eq_page", {}, {}, Item::PAGE);
- 		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
- 		add(D, "picture", "Menu look", "The top screen's motion, battery and clock, the boot animation, and the DS cartridges.", "", "menu_look", {}, {}, Item::PAGE);
-@@ -501,6 +516,14 @@ namespace banana
+@@ -615,6 +622,12 @@
+ 			add(SO, "music", "Menu sounds", "The menu's clicks, and the cartridge sound when a game starts.", menu, "sounds",
+ 				{ "Normal", "Quiet", "Off" }, { "on", "quiet", "off" });
+ 			hint({ "The menu plays its sounds.", "The menu's sounds, softer than the games.", "The menu is silent. Games keep their sound." });
++			if (board_() == "duolite") {
++				add(SO, "gamepad", "Rumble", "Game vibration for emulators and compatible ports. Off stops the built-in motor everywhere.", power, "rumble",
++					{ "On", "Off" }, { "yes", "no" });
++				items.back().hints = { "Games can use the built-in rumble motor.", "The motor stays off, including while a game is running." };
++			}
++			add(SO, "music", "Microphone test", "Check the microphone level, record five seconds and listen back. Nothing is saved to the card.", "", "mic_test", {}, {}, Item::PAGE);
+ 			add(SO, "music", "Speaker EQ", "Evens out the speakers. Headphones stay as they are.", "", "speaker_eq_page", {}, {}, Item::PAGE);
+ 		}
+ 		add(D, "picture", "Home row", "Which systems are on it, where the apps go, and whether it goes round.", "", "home_row", {}, {}, Item::PAGE);
+@@ -661,16 +674,29 @@
  		add(P, "moon", "Waking up", "How the handheld wakes from sleep.",
  			power, "fast_resume", { "Fast", "Careful" }, { "yes", "no" });
  		items.back().hints = { "Wakes up quickly.", "Wakes up a little slower, the safest way. Chosen by itself if waking ever goes wrong." };
+-		add(P, "moon", "LEDs", "Green when on, red when the battery is low, amber while charging.", power, "led_brightness",
 +		if (board_() == "duolite") {
 +			add(P, "moon", "Fan", "The minimum fan speed under the quiet limit. Emergency cooling overrides the limit at 80 C.", power, "fan_profile",
 +				{ "Auto", "Low", "Medium", "High" }, { "auto", "low", "medium", "high" });
@@ -2726,33 +2749,37 @@ index ee1ceffb..3189a0b1 100644
 +				{ "Charging only", "Off", "Battery status" }, { "charging", "off", "battery" });
 +			items.back().hints = { "Amber while charging, green when full; off on battery.", "The indicator stays off.", "Green on battery, red when low, blinking red when critical; amber while charging." };
 +		}
- 		add(P, "moon", "LEDs", "The lights on the handheld: green, red when the battery is low, amber while charging.", power, "led_brightness",
++		add(P, "moon", "LEDs", "The lights on the handheld: green, red when the battery is low, amber while charging.", power, "led_brightness",
  			{ "Bright", "Dim", "Off" }, { "255", "40", "0" });
  		items.back().hints = { "Full brightness.", "Softer lights.", "No lights." };
-@@ -508,9 +531,13 @@ namespace banana
- 		// then a page for each emulator's own settings, in that emulator's files, both whichever is chosen (to set one up
- 		// before switching to it). Both draw the DS's 3D with SuperDrastic's Gengis Engine, always (run-drastic, run-bananads).
+ 		// Nintendo DS: what both emulators share first (the emulator, the buttons, quick resume, the DS's language and
+ 		// name), then Emulator configurations: a page for each emulator's own settings, in that emulator's files, both
+ 		// whichever is chosen (to set one up before switching to it), as Other systems' Per system configurations. Both draw the DS's 3D with SuperDrastic's Gengis Engine, always (run-drastic, run-bananads).
  		const char* N = "Nintendo DS";
+-		add(N, "nds", "Emulator", "Which emulator plays DS games. X on a game picks one for that game only.",
+-			menu, "nds_emulator", { "SuperDrastic", "BananaDS" }, { "superdrastic", "bananads" });
+-		items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator configurations.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations." };
 +		if (board_() == "duolite") {
 +			add(N, "nds", "Emulator", "The DS emulator installed on this handheld.", menu, "nds_emulator", { "BananaDS" }, { "bananads" });
++			items.back().hints = { "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations." };
 +		} else {
- 		add(N, "nds", "Emulator", "Which emulator plays DS games. X on a game in the library picks one for that game alone.",
- 			menu, "nds_emulator", { "SuperDrastic", "BananaDS" }, { "superdrastic", "bananads" });
- 		items.back().hints = { "DraStic: the fastest. Its own settings are on its page below.", "Banana's own, built on melonDS: the most accurate. Its own settings are on its page below." };
++			add(N, "nds", "Emulator", "Which emulator plays DS games. X on a game picks one for that game only.",
++				menu, "nds_emulator", { "SuperDrastic", "BananaDS" }, { "superdrastic", "bananads" });
++			items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator configurations.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations." };
 +		}
  		add(N, "nds", "Quick resume", "What quitting a game does.",
  			menu, "quick_resume", { "Off", "On" }, { "off", "on" });
  		items.back().hints = { "Quitting ends the game. Next time it starts from its title screen.", "Quitting keeps your place, even through a shutdown. Next time the game carries on from there." };
-@@ -522,7 +549,7 @@ namespace banana
- 		// the DS's own name (its firmware's user name), in both emulators at once: what a game calls you (#30)
- 		add(N, "nds", "DS name", "The name the DS itself is set to: what games call you. 10 characters at most.",
- 			"", "ds_name", {}, {}, Item::PAGE);
--		add(N, "nds", "SuperDrastic", "SuperDrastic's own settings: picture, speed, sound and its hotkeys.", "", "nds_superdrastic", {}, {}, Item::PAGE);
-+		if (board_() != "duolite") add(N, "nds", "SuperDrastic", "SuperDrastic's own settings: picture, speed, sound and its hotkeys.", "", "nds_superdrastic", {}, {}, Item::PAGE);
- 		add(N, "nds", "BananaDS", "BananaDS's own settings: picture, speed, sound and its hotkeys.", "", "nds_bananads", {}, {}, Item::PAGE);
+@@ -686,7 +712,7 @@
+ 		add(N, "nds", "Emulator configurations", "Each DS emulator's own settings: picture, speed, sound and hotkeys.", "", "nds_emus", {}, {}, Item::PAGE);
+ 		{
+ 			const char* EC = "Emulator configurations";
+-			add(EC, "nds", "SuperDrastic", "DraStic's settings: picture, speed, sound and hotkeys.", "", "nds_emu_sd", {}, {}, Item::PAGE);
++			if (board_() != "duolite") add(EC, "nds", "SuperDrastic", "DraStic's settings: picture, speed, sound and hotkeys.", "", "nds_emu_sd", {}, {}, Item::PAGE);
+ 			add(EC, "nds", "BananaDS", "BananaDS's settings: picture, speed, sound and hotkeys.", "", "nds_emu_bds", {}, {}, Item::PAGE);
+ 		}
  		std::vector<std::string> shaderNames, shaderValues;
- 		shaderChoices(data, shaderNames, shaderValues);
-@@ -533,7 +560,9 @@ namespace banana
+@@ -698,7 +724,9 @@
  		{
  			const char* BD = "BananaDS";
  			const std::string bds = "/data/bananads/bananads.conf";
@@ -2763,7 +2790,7 @@ index ee1ceffb..3189a0b1 100644
  			add(BD, "nds", "3D resolution", "How sharp DS games' 3D is drawn.",
  				bds, "render.scale", { "1x", "2x", "3x (experimental)", "4x (experimental)" }, { "1", "2", "3", "4" });
  			items.back().def = "2";	// (#250: smallest to largest, left to right; 2x stays the default, as run-bananads writes it)
-@@ -581,7 +610,7 @@ namespace banana
+@@ -746,7 +774,7 @@
  				"", "nds-reset-bananads", { "" }, { "" }, Item::ACTION);
  		}
  		// the SuperDrastic page (Nintendo DS > SuperDrastic): superdrastic.conf and DraStic's drastic.cfg
@@ -2772,82 +2799,79 @@ index ee1ceffb..3189a0b1 100644
  			const char* SD = "SuperDrastic";
  			add(SD, "nds", "Shader", shaderHelp, sd, "DSFLIP_SHADER", shaderNames, shaderValues);
  			add(SD, "nds", "3D resolution", "How sharp DS games' 3D is drawn.", dcfg, "hires_3d", { "1x", "2x" }, { "0", "1" });
-@@ -667,24 +696,25 @@ namespace banana
- 				"/data/retroarch/retroarch.cfg", "video_scale_integer", { "Off", "On" }, { "false", "true" });
- 			items.back().hints = { "The picture as large as the screen takes.", "Sharp pixels at a whole multiple, black around it." };
- 		}
--		// the Emulators page (Other systems > Emulators): a row once some system has two cores to choose from
-+		// Emulators: Duo Lite shows every installed system, including a single available core.
- 		{
- 			const char* EM = "Emulators";
- 			const size_t before = items.size();
--			// each system's emulator, among the cores installed for it (a row once there are two to choose from)
-+			// Only installed cores are selectable; downloads appear on the next rebuild.
- 			coreSig = coreSignature();
+@@ -864,6 +892,7 @@
+ 			const char* btnHelp = "Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.";
  			for (const auto& sys : RA_SYSTEMS)
  			{
- 				std::vector<std::string> names, values;
- 				coreChoices(sys, names, values);
--				if (names.size() < 2) continue;
 +				if (sys.duoliteOnly && board_() != "duolite") continue;
-+				if (names.empty() || (names.size() < 2 && board_() != "duolite")) continue;
- 				const char* help = std::string(sys.id) == "gba"
- 					? "The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too."
--					: "The emulator (RetroArch core) for this system's games: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.";
-+					: "The installed emulator (RetroArch core) for this system. Compatible cores downloaded with RetroArch's Core Downloader are listed here too. In a game, F + X opens BananaOS's menu; its RetroArch menu opens the core's own options. Arcade games need the ROM set matching the selected core.";
- 				add(EM, "gamepad", sys.label, help, menu, (std::string("core.") + sys.id).c_str(), names, values);
+ 				const std::string sec = sys.label, id = sys.id;
+ 				const char* S = sec.c_str();
+ 				// its emulator among the cores installed for it (the image's, then those RetroArch's Core Downloader got)
+@@ -941,19 +970,21 @@
+ 					menu, ("ra_swap_xy." + id).c_str(), { "Off", "On" }, { "off", "on" });
  			}
- 			if (items.size() > before)
--				add(O, "gamepad", "Emulators", "Which emulator each system uses, where there is more than one.", "", "ra_cores", {}, {}, Item::PAGE);
-+				add(O, "gamepad", "Emulators", "The installed emulator for each system, with a choice where alternatives are installed.", "", "ra_cores", {}, {}, Item::PAGE);
  		}
- 		// L2, R2, L3 and R3 alone in RetroArch's games (the page below; run-retroarch, bananad)
- 		add(O, "gamepad", "Buttons", "Each system's buttons: what L2, R2, L3 and R3 do, and A/B and X/Y swapped.", "", "ra_buttons", {}, {}, Item::PAGE);
-@@ -853,12 +883,13 @@ namespace banana
- 		{
- 			const char* RB = "Other systems buttons";
- 			for (const auto& sys : RA_SYSTEMS)
--				add(RB, "gamepad", sys.label, "This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.",
-+				if (!sys.duoliteOnly || board_() == "duolite") add(RB, "gamepad", sys.label, "This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.",
- 					"", raButtonsKey(sys).c_str(), {}, {}, Item::PAGE);
- 			const std::vector<std::string> names = { "Game's own", "Fast-forward", "Save state", "Load state", "Menu", "Pause", "Screenshot", "Nothing" };
- 			const std::vector<std::string> values = { "game", "ff", "save", "load", "menu", "pause", "screenshot", "none" };
- 			for (const auto& sys : RA_SYSTEMS)
- 			{
-+				if (sys.duoliteOnly && board_() != "duolite") continue;
- 				const std::string sec = raButtonsSection(sys), id = sys.id;
- 				const char* help = "Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.";
- 				if (id == "gba")
-@@ -884,6 +915,7 @@ namespace banana
- 		add(PW, "moon", "Sleep", "Puts the handheld to sleep, as a press of the power button does. Your game pauses. Press A twice.", "", "sleep", { "" }, { "" }, Item::ACTION);
+-		// the PSP's page: PPSSPP is its own program (run-psp), so the screen its games play on and what the other one
+-		// shows, as the others' Screen and Second screen rows (ra_screen.psp, retroarch_panel.psp; "Same as all": Other
+-		// systems' own rows)
+-		{
+-			const char* S = "PlayStation Portable";
+-			add(S, "gamepad", "Screen", "Which screen PSP games play on.", menu, "ra_screen.psp",
+-				{ "Same as all", "Top", "Bottom" }, { "", "top", "bottom" });
+-			items.back().hints = { "As set for all systems, in brackets.", "Its games play on the top screen.", "Its games play on the bottom screen." };
+-			items.back().inherit = "video_monitor_index";
+-			add(S, "gamepad", "Second screen", "What the other screen shows while PSP games play.", menu, "retroarch_panel.psp",
+-				{ "Same as all", "Game panel", "Off" }, { "", "panel", "off" });
+-			items.back().hints = { "As set for all systems, in brackets.", "Achievements and tiles to save, load, open PPSSPP's menu, fast-forward and quit.", "The other screen stays dark." };
+-			items.back().inherit = "retroarch_panel";
++		if (board_() != "duolite") {
++			// the PSP's page: PPSSPP is its own program (run-psp), so the screen its games play on and what the other one
++			// shows, as the others' Screen and Second screen rows (ra_screen.psp, retroarch_panel.psp; "Same as all": Other
++			// systems' own rows)
++			{
++				const char* S = "PlayStation Portable";
++				add(S, "gamepad", "Screen", "Which screen PSP games play on.", menu, "ra_screen.psp",
++					{ "Same as all", "Top", "Bottom" }, { "", "top", "bottom" });
++				items.back().hints = { "As set for all systems, in brackets.", "Its games play on the top screen.", "Its games play on the bottom screen." };
++				items.back().inherit = "video_monitor_index";
++				add(S, "gamepad", "Second screen", "What the other screen shows while PSP games play.", menu, "retroarch_panel.psp",
++					{ "Same as all", "Game panel", "Off" }, { "", "panel", "off" });
++				items.back().hints = { "As set for all systems, in brackets.", "Achievements and tiles to save, load, open PPSSPP's menu, fast-forward and quit.", "The other screen stays dark." };
++				items.back().inherit = "retroarch_panel";
++			}
+ 		}
+ 		add(O, "gamepad", "Per system configurations", "Each system's own settings: its emulator, screen, look and buttons.",
+ 			"", "ra_systems", {}, {}, Item::PAGE);
+@@ -1169,6 +1200,7 @@
+ 		add(PW, "moon", "Sleep", "Sleeps like the power button does. Your game pauses. Press A twice.", "", "sleep", { "" }, { "" }, Item::ACTION);
  		add(PW, "gear", "Restart", "Restarts the handheld. Press A twice.", "", "reboot", { "" }, { "" }, Item::ACTION);
  		add(PW, "gear", "Shut down", "Turns the handheld off. Press A twice. (Or hold the power button.)", "", "poweroff", { "" }, { "" }, Item::ACTION);
 +		if (board_() == "duolite") add(PW, "gear", "Fast shut down", "Skips the closing animation. Games still save and the card is unmounted cleanly. Press A twice.", "", "poweroff_fast", { "" }, { "" }, Item::ACTION);
- 		// the Home server page (Network > Home server)
- 		const char* HS = "Home server";
- 		add(HS, "phone", "Server", "", "", "hs_server", {}, {}, Item::PAGE);
-@@ -928,9 +960,9 @@ namespace banana
- 			{ "", { "Nintendo DS", "Other systems", "Display & sound", "Network", "Sleep & power", "System" } },	// the tiles
- 			{ "Nintendo DS", { "Emulator", "Buttons", "SuperDrastic", "BananaDS", "Quick resume", "DS language", "DS name" } },
- 			{ "Other systems", { "Buttons", "Picture & sound", "Quick resume", "Screen", "Second screen", "Emulators", "Frontend", "RetroAchievements", "Reset RetroArch" } },
--			{ "Display & sound", { "Volume", "Speaker EQ", "Top brightness", "Bottom brightness", "Theme", "Accent colour", "Shown systems", "Menu sounds", "Screen colours", "Menu look", "Text on accent" } },
-+			{ "Display & sound", { "Volume", "Rumble", "Microphone test", "Speaker EQ", "Top brightness", "Bottom brightness", "Theme", "Accent colour", "Shown systems", "Menu sounds", "Screen colours", "Menu look", "Text on accent" } },
- 			{ "Network", { "Wi-Fi", "Network", "Bluetooth", "Home server", "File sharing" } },
--			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "LEDs", "Waking up" } },
-+			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Indicator", "LEDs", "Fan", "Waking up" } },
- 			{ "System", { "Updates", "Language", "Time zone", "Box art", "Hotkeys", "About", "Credits", "First-time setup", "Reset system settings", "Reset emulator settings" } },
+ 		// the Home server page (Network > Home server): its rows for the kind of server paired, none hedged for the other
+ 		// (RomM's states and the sync before a game; Romhost's Devices page in Homeport decides those). Not paired: the
+ 		// Server row, A choosing RomM or Romhost, and Check certificate for a Romhost on https. A pairing or a Forget makes the rows again (hsRebuild)
+@@ -1280,9 +1312,9 @@
+ 			{ "Home row", { "Shown systems", "Arcade systems", "Apps", "Endless row" } },
+ 			{ "Theme options", { "Accent colour", "Text on accent", "Game pictures", "Motion", "Reset theme options" } },
+ 			{ "Screens", { "Top brightness", "Bottom brightness", "Screen colours" } },
+-			{ "Sound", { "Volume", "Menu sounds", "Speaker EQ" } },
++			{ "Sound", { "Volume", "Menu sounds", "Rumble", "Microphone test", "Speaker EQ" } },
+ 			{ "Network", { "Wi-Fi", "Bluetooth", "File sharing", "Home server", "Network" } },
+-			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Waking up", "LEDs" } },
++			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Waking up", "Fan", "Indicator", "LEDs" } },
+ 			// (the two rows main gained since: the RetroAchievements account and Apps in play time)
+ 			{ "System", { "Language", "Time zone", "Updates", "Second SD card", "Hotkeys", "First-time setup", "Reset options", "Parental controls", "RetroAchievements account", "Apps in play time", "About", "Credits", "Developer options" } },
  			{ "SuperDrastic", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Threaded 3D", "Microphone", "Low latency (experimental)", "Hotkeys", "Reset buttons", "Reset DraStic" } },
- 			{ "BananaDS", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Timing", "DS CPU speed", "Microphone", "Mic sensitivity", "Edge marking", "Fog", "Low latency (experimental)", "Hotkeys", "Reset BananaDS" } },
-@@ -999,7 +1031,7 @@ namespace banana
- 			if (pm <= 0) pm = backlightPair(data + "/backlight", i);
+@@ -1355,7 +1387,7 @@
+ 			int i = it.key == "bottom" ? 1 : 0, pm = backlightPair(runDir + "/dim", i);	// (dimmed now: the level before)
  			if (pm <= 0)
  			{
--				std::string b = std::string("/sys/class/backlight/") + BACKLIGHT[i];
-+				std::string b = std::string("/sys/class/backlight/") + backlightName(i);
+-				std::string b = backlightDir + "/" + BACKLIGHT[i];
++				std::string b = backlightDir + "/" + backlightName(i);
  				int max = atoi(readLine(b + "/max_brightness").c_str()), cur = atoi(readLine(b + "/brightness").c_str());
- 				if (max > 0) pm = cur * 1000 / max;
+ 				if (max > 0 && cur > 0) pm = (cur * 1000 + max / 2) / max;
  			}
-@@ -1047,6 +1079,7 @@ namespace banana
+@@ -1413,6 +1445,7 @@
  		{ const char* tv = getenv("BANANA_VERSION"); version = tv ? tv : readLine("/etc/banana/version"); }	// (the tests: as the update script)
  		slot = readLine("/run/banana/slot");
  		{ const char* tb = getenv("BANANA_BOARD"); board = tb ? tb : readLine("/etc/banana/board"); }
@@ -2855,7 +2879,7 @@ index ee1ceffb..3189a0b1 100644
  		std::string model;
  		{
  			std::ifstream f("/proc/device-tree/model");
-@@ -1085,6 +1118,8 @@ namespace banana
+@@ -1453,6 +1486,8 @@
  		}
  		std::ostringstream a;
  		a << "Banana " << (version.empty() ? "dev" : version) << (slot.empty() ? "" : " (slot " + slot + ")") << " on the " << (model.empty() ? "handheld" : model) << ". ";
@@ -2864,7 +2888,7 @@ index ee1ceffb..3189a0b1 100644
  		if (battery >= 0) a << "Battery " << battery << "%. ";
  		if (space[0]) a << "Card: " << space << ". ";
  		// the kernel too (#70): its version as uname gives it
-@@ -1129,6 +1164,8 @@ namespace banana
+@@ -1569,6 +1604,8 @@
  
  	void Settings::close()
  	{
@@ -2873,50 +2897,50 @@ index ee1ceffb..3189a0b1 100644
  		mOpen = false;
  		page = LIST;
  		wizard = false;
-@@ -1187,14 +1224,14 @@ namespace banana
+@@ -1632,14 +1669,14 @@
  		if (it.kind == Item::BRIGHTNESS)
  		{
  			int pm = atoi(v.c_str()), i = it.key == "bottom" ? 1 : 0;
--			std::string b = std::string("/sys/class/backlight/") + BACKLIGHT[i];
-+			std::string b = std::string("/sys/class/backlight/") + backlightName(i);
+-			std::string b = backlightDir + "/" + BACKLIGHT[i];
++			std::string b = backlightDir + "/" + backlightName(i);
  			int max = atoi(readLine(b + "/max_brightness").c_str());
  			if (max > 0) std::ofstream(b + "/brightness") << std::max(1, (max * pm + 500) / 1000) << "\n";
  			// both panels' levels kept for bananad to restore at boot: this one changed, the other as it was
  			int other = backlightPair(data + "/backlight", 1 - i);
  			if (other <= 0)
  			{
--				std::string o = std::string("/sys/class/backlight/") + BACKLIGHT[1 - i];
-+				std::string o = std::string("/sys/class/backlight/") + backlightName(1 - i);
+-				std::string o = backlightDir + "/" + BACKLIGHT[1 - i];
++				std::string o = backlightDir + "/" + backlightName(1 - i);
  				int omax = atoi(readLine(o + "/max_brightness").c_str());
  				other = omax > 0 ? (atoi(readLine(o + "/brightness").c_str()) * 1000 + omax / 2) / omax : pm;
  			}
-@@ -1238,7 +1275,7 @@ namespace banana
- 		}
+@@ -1693,7 +1730,7 @@
  		if (it.file == data + "/bananad.conf") poke("bananad");
  		if (it.key == "timezone") { setenv("TZ", v.c_str(), 1); tzset(); poke("bananad"); }	// bananad's logs too
+ 		if (it.key == "parental" || it.key == "parental_minutes") poke("bananad");	// (it counts the play time)
 -		if (it.key == "wifi") spawn("/usr/libexec/banana/wifi", v == "on" ? "up" : "down");
 +		if (it.key == "wifi") spawn(wifiTool.c_str(), v == "on" ? "up" : "down");
  		if (it.key == "bluetooth")
  		{
  			btEnabled = v == "on";
-@@ -1320,6 +1357,7 @@ namespace banana
+@@ -1785,6 +1822,7 @@
  			if (it.key == "developer") { recordEvent("settings", "Developer options"); openSection("Developer options"); return MOVED; }
  			if (it.key == "scrape") { startScrape(); return MOVED; }
  			if (it.key == "colors") { openColors(); return MOVED; }
 +			if (it.key == "mic_test") { micRow = 0; if (audioTest) audioTest(true); micTest.start(); page = MICTEST; return MOVED; }
  			if (it.key == "speaker_eq_page") { openEq(); return MOVED; }
  			if (it.key == "share_account") { startEntry(ENTRY_SMB_USER, "File sharing", "Name", LIST, shareUser()); return MOVED; }
- 			if (it.key == "ds_name") { startEntry(ENTRY_DS_NAME, "The DS's name", "10 characters at most", LIST, dsName()); return MOVED; }
-@@ -1410,7 +1448,7 @@ namespace banana
- 				armed = -1;
- 				return resetApply(it.key == "reset_emulator");
+ 			if (it.key == "igdb_account") { startEntry(ENTRY_IGDB_ID, "IGDB login", "Twitch app's Client ID", LIST, account("igdb_client_id")); return MOVED; }
+@@ -1923,7 +1961,7 @@
+ 				toast("Theme options reset", "The accent, its text, the game pictures and motion as they first were.", 0x6ad07a, 1, 4000);
+ 				return THEME;
  			}
 -			return it.key == "reboot" ? REBOOT : POWEROFF;
 +			return it.key == "reboot" ? REBOOT : it.key == "poweroff_fast" ? FAST_POWEROFF : POWEROFF;
  		}
  		int n = (int)it.values.size();
  		int at = it.at + dir;
-@@ -1465,7 +1503,7 @@ namespace banana
+@@ -1991,7 +2029,7 @@
  			// show when the card has no line), the backlights and the mixer's level
  			static const struct { const char* key; const char* def; } BANANAD[] = {
  				{ "autosleep_minutes", "10" }, { "dim_minutes", "2" }, { "lid_sleep", "yes" },
@@ -2925,7 +2949,7 @@ index ee1ceffb..3189a0b1 100644
  			for (const auto& b : BANANAD)
  				setConfValue(data + "/bananad.conf", b.key, getConfValue("/etc/banana/bananad.conf", b.key, b.def));
  			if (DIR* d = opendir("/sys/class/backlight"))
-@@ -1484,7 +1522,7 @@ namespace banana
+@@ -2010,7 +2048,7 @@
  			// the side effects save() runs for keys that live outside settings.conf
  			std::map<std::string, std::string> rs = readSettings(data);
  			if (!rs["timezone"].empty()) { setenv("TZ", rs["timezone"].c_str(), 1); tzset(); }
@@ -2934,7 +2958,7 @@ index ee1ceffb..3189a0b1 100644
  			spawn("/usr/libexec/banana/ssh", rs["ssh"] == "on" ? "up" : "down");
  			spawn("/usr/libexec/banana/share", rs["share"] == "on" ? "up" : "down");
  			spawn("/usr/libexec/banana/sd2", "scan");
-@@ -1524,6 +1562,7 @@ namespace banana
+@@ -2053,6 +2091,7 @@
  		if (page == ACHIEVEMENTS) return pressAch(k);
  		if (page == ARTPICK) return pressArt(k);
  		if (page == COLORS) return pressColors(k);
@@ -2942,7 +2966,24 @@ index ee1ceffb..3189a0b1 100644
  		if (page == SPEAKEREQ) return pressEq(k);
  		if (page == UPDATES) return pressUpdates(k);
  		if (page == SETUP) return pressSetup(k);
-@@ -1714,6 +1753,14 @@ namespace banana
+@@ -2180,6 +2219,7 @@
+ 		std::vector<Item> rows;
+ 		for (const auto& sys : RA_SYSTEMS)
+ 		{
++			if (sys.duoliteOnly && board_() != "duolite") continue;
+ 			Item it;
+ 			const std::string label = systemRowLabel(sys.id);
+ 			it.section = "Per system configurations";
+@@ -2187,7 +2227,7 @@
+ 			it.help = "This system's own settings: its emulator, screen, look and buttons.";
+ 			rows.push_back(it);
+ 		}
+-		{
++		if (board_() != "duolite") {
+ 			// the PSP (PPSSPP, not RetroArch): its page has its screen only
+ 			Item it;
+ 			it.section = "Per system configurations";
+@@ -2314,6 +2354,14 @@
  		if (page == ACHIEVEMENTS) return touchAch(cx, cy);
  		if (page == ARTPICK) return touchArt(cx, cy);
  		if (page == COLORS) return touchColors(cx, cy);
@@ -2957,35 +2998,47 @@ index ee1ceffb..3189a0b1 100644
  		if (page == SPEAKEREQ) return touchEq(cx, cy);
  		if (page == THEMES) return touchThemes(cx, cy);
  		if (page == CREDITS) { if (downY >= 418 && downY <= 466 && downX < 320) return pressCredits(Key::B); return NONE; }
-@@ -2098,7 +2145,8 @@ namespace banana
+@@ -2906,10 +2954,10 @@
+ 
  	void Settings::notice(const std::string& title, const std::string& body, int percent)
  	{
- 		SPal p = pal(light);
--		box("bubble", false, 40, 344, 560, 104);
+-		// the battery's: the banner at the top as every notification's, its level in the square instead of a sign, red
+-		// at 10% and under
+-		Color red = light ? Color::hex(0xc8382d) : Color::hex(0xff5a4f);
+-		banner(title, body, 0, percent <= 10 ? 0xff5a4f : 0xffb340);
++		SPal p = pal(light);
 +		const float offset = centeredX(640);
 +		box("bubble", false, 40 + offset, 344, 560, 104);
- 		// the status bar's battery, three times its size on the same pixel grid, its level red at 10% and under
++		// the status bar's battery, three times its size on the same pixel grid, its level red at 10% and under
  		auto it = cache.find("battery");
  		if (it == cache.end())
-@@ -2110,14 +2158,14 @@ namespace banana
+ 		{
+@@ -2919,16 +2967,15 @@
+ 			it = put("battery", c, b);
  		}
  		keep(it);
- 		int k = std::max(1, (int)std::lround(3 * s));
--		float bx = std::round(X(66)), by = std::round(X(375));
+-		// the status bar's battery, twice its size on the same pixel grid, in the square's middle
+-		int k = std::max(1, (int)std::lround(2 * s));
++		int k = std::max(1, (int)std::lround(3 * s));
 +		float bx = std::round(X(66 + offset)), by = std::round(X(375));
  		if (it->second.tex)
- 			be->draw(it->second.tex, bx, by, (float)it->second.tex->w * k, (float)it->second.tex->h * k, p.ink);
- 		int lv = percent <= 0 ? 0 : std::max(1, (int)std::lround(16 * std::min(100, percent) / 100.0f));
- 		Color lc = percent <= 10 ? (light ? Color::hex(0xc8382d) : Color::hex(0xff5a4f)) : p.accent;
- 		if (lv > 0) be->fill(bx + 3 * k, by + 3 * k, (float)lv * k, (float)8 * k, lc);
--		text(title, true, 22, 172, 360, p.ink);
--		wrapped(body, 18, 172, 392, 404, 2, p.muted);
+-		{
+-			float w = (float)it->second.tex->w * k, h = (float)it->second.tex->h * k;
+-			float bx = std::round(X(16 + 24) - w / 2), by = std::round(X(12 + 24) - h / 2);
+-			be->draw(it->second.tex, bx, by, w, h, Color::hex(0x12181f));
+-			int lv = percent <= 0 ? 0 : std::max(1, (int)std::lround(16 * std::min(100, percent) / 100.0f));
+-			if (lv > 0) be->fill(bx + 3 * k, by + 3 * k, (float)lv * k, (float)8 * k, percent <= 10 ? red : Color::hex(0x12181f));
+-		}
++			be->draw(it->second.tex, bx, by, (float)it->second.tex->w * k, (float)it->second.tex->h * k, p.ink);
++		int lv = percent <= 0 ? 0 : std::max(1, (int)std::lround(16 * std::min(100, percent) / 100.0f));
++		Color lc = percent <= 10 ? (light ? Color::hex(0xc8382d) : Color::hex(0xff5a4f)) : p.accent;
++		if (lv > 0) be->fill(bx + 3 * k, by + 3 * k, (float)lv * k, (float)8 * k, lc);
 +		text(title, true, 22, 172 + offset, 360, p.ink);
 +		wrapped(body, 18, 172 + offset, 392, 404, 2, p.muted);
  	}
  
- 	void Settings::banner(const std::string& title, const std::string& body, int sign, uint32_t accent)
-@@ -2130,8 +2178,8 @@ namespace banana
+ 	void Settings::timeLeftPill(long minutes, float cx, float cy, float room)
+@@ -2958,8 +3005,8 @@
  			{ "##.....##", ".##...##.", "..##.##..", "...###...", "...###...", "..##.##..", ".##...##.", "##.....##", "........." },
  			{ "...##....", "...##....", "...##....", "...##....", "...##....", "...##....", ".........", "...##....", "...##...." } };
  		const Color lightText = Color::hex(0xf1ede2), acc = Color::hex(accent);
@@ -2996,7 +3049,7 @@ index ee1ceffb..3189a0b1 100644
  		float bs = 48, tx = 16, ty = 12;
  		be->fill(std::round(X(tx)), std::round(X(ty)), std::round(X(bs)), std::round(X(bs)), acc);
  		int k = std::max(1, (int)std::lround(X(bs) / 14));
-@@ -2140,12 +2188,12 @@ namespace banana
+@@ -2968,12 +3015,12 @@
  			for (int r = 0; r < 9; r++)
  				for (int c = 0; c < 9; c++)
  					if (SIGN[sign][r][c] == '#') be->fill(std::round(ox + c * k), std::round(oy + r * k), (float)k, (float)k, Color::hex(0x12181f));
@@ -3013,7 +3066,7 @@ index ee1ceffb..3189a0b1 100644
  	{
  		// ROCKNIXDS's volume indicator (SuperDrastic's ui.c render_volume), in the same place: a pill at the top of the
  		// top panel, a speaker (crossed out at 0) or a sun, the in-game menu's 10-segment bar and the percent
-@@ -2158,7 +2206,8 @@ namespace banana
+@@ -2986,7 +3033,8 @@
  		percent = std::min(100, std::max(0, percent));
  		bool sun = label == "Brightness";
  		const Color light = Color::hex(0xf1ede2), bar = Color::hex(0xffe68a), off = Color::hex(0x3a3540), red = Color::hex(0xff8a96);
@@ -3021,12 +3074,12 @@ index ee1ceffb..3189a0b1 100644
 +		const float canvas = panelWidth(screen);
 +		const float w = 310, h = 42, x0 = (canvas - w) / 2, y0 = 4, x1 = x0 + w, cy = y0 + h / 2;
  		box("osd", false, x0, y0, w, h);
- 		int k = std::max(2, (int)std::lround(2 * s));	// device px per icon pixel
- 		const char* const* ic = sun ? SUN : percent <= 0 ? MUTE : VOL;
-@@ -2244,8 +2293,8 @@ namespace banana
+ 		if (glassLook.blur > 0)
+ 		{
+@@ -3086,8 +3134,8 @@
  		const Item& first = items[groupStart(g0)];
  
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3034,31 +3087,31 @@ index ee1ceffb..3189a0b1 100644
  		icon(groupIcon[first.section], 50, 56, 3);
  		text("Settings", true, 17, 170, 62, p.muted, true, 1.4f);
  		text(groups[g0], true, 30, 170, 88, p.ink);
-@@ -2254,11 +2303,11 @@ namespace banana
- 		text(n, true, 22, 170, 130, p.accent);
- 		std::string all;
- 		for (int i = groupStart(g0); i < groupEnd(g0); i++) all += (all.empty() ? "" : ", ") + lang::tr(items[i].label);
--		wrapped(all + ".", 20, 50, 196, 540, 7, p.muted);
-+		wrapped(all + ".", 20, 50, 196, canvasWidth() - 100, 7, p.muted);
+@@ -3111,11 +3159,11 @@
+ 			for (int i = groupStart(g0); i < groupEnd(g0); i++) about += (about.empty() ? "" : ", ") + lang::tr(items[i].label);
+ 			about += ".";
+ 		}
+-		wrapped(about, 20, 50, 196, 540, 7, p.muted);
++		wrapped(about, 20, 50, 196, topWidth() - 100, 7, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("Settings", true, 22, 38, 28, p.ink);
  		const char* sub = "Choose a group";
-@@ -2308,7 +2357,8 @@ namespace banana
+@@ -3165,7 +3213,8 @@
  		if (cur.key == "wifi") help = "Wi-Fi: " + wifiInfo + ". Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).";
  		if (cur.key == "ssh")
  			help = "For working on Banana itself: ssh root@" + (ip.empty() ? std::string("<address>") : ip) +
--				", with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.";
+-				", with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: sftp and scp too, or File sharing.";
 +				(board_() == "duolite" ? ", password rocknix. Public keys are optional." : ", with the public keys in banana/ssh/authorized_keys on the card (no passwords).") +
-+				" Files: scp -O (dropbear has no SFTP), or File sharing.";
++				" Files: sftp and scp too, or File sharing.";
  		if (cur.key == "hs_server")
  		{
  			std::string n = homeServer();
-@@ -2373,7 +2423,7 @@ namespace banana
+@@ -3251,7 +3300,7 @@
  		{
  			st.size = z;
  			size = z;
@@ -3067,7 +3120,7 @@ index ee1ceffb..3189a0b1 100644
  			if ((lines - 1) * std::round(z * 1.4f) + z * 1.3f <= bottom - top) return true;
  		}
  		return false;
-@@ -2383,7 +2433,7 @@ namespace banana
+@@ -3261,7 +3310,7 @@
  		float z; int n;
  		bool ok = helpFit(t, top, bottom, z, n);
  		int maxLines = ok ? n : std::max(1, (int)((bottom - top - z * 1.3f) / std::round(z * 1.4f)) + 1);
@@ -3075,8 +3128,8 @@ index ee1ceffb..3189a0b1 100644
 +		wrapped(t, z, HELP_X, top, topWidth() - 100, maxLines, c);
  	}
  
- 	int Settings::helpCheck(const std::function<void(const std::string&)>& log)
-@@ -2446,6 +2496,7 @@ namespace banana
+ 	std::string Settings::helpShown(const std::string& key)
+@@ -3337,6 +3386,7 @@
  		if (page == ACHIEVEMENTS) { renderAch(); return; }
  		if (page == ARTPICK) { renderArt(); return; }
  		if (page == COLORS) { renderColors(); return; }
@@ -3084,10 +3137,10 @@ index ee1ceffb..3189a0b1 100644
  		if (page == SPEAKEREQ) { renderEq(); return; }
  		if (page == UPDATES) { renderUpdates(); return; }
  		if (page == SETUP) { renderSetup(); return; }
-@@ -2463,25 +2514,25 @@ namespace banana
+@@ -3359,25 +3409,25 @@
  
  		// ---- top: what the selected setting is ----
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3114,37 +3167,37 @@ index ee1ceffb..3189a0b1 100644
 -			syncBar(50, 330, 540);
 +			syncBar(50, 330, canvasWidth() - 100);
  		}
- 		else if (cur.kind == Item::CHOICE && cur.at < (int)cur.hints.size() && !cur.hints[cur.at].empty())
+ 		else if (cur.key == "about" && !aboutFacts.empty())
  		{
-@@ -2494,7 +2545,7 @@ namespace banana
+@@ -3402,7 +3452,7 @@
  
  		// ---- bottom: the list ----
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		// the count only when the group has more rows than the five in view (it is the only sign of the others)
  		float titleW = 564;
-@@ -2646,6 +2697,7 @@ namespace banana
- 	{
- 		now = t;
+@@ -3618,6 +3668,7 @@
+ 		waited |= pollSyncStatus(t, false);
+ 		waited |= pollGetRestart();
  		if (!mOpen) return false;
 +		if (page == MICTEST) return true;
- 		bool scrapeChanged = pollScrape(t);
- 		scrapeChanged |= pollSync(t);
- 		scrapeChanged |= pollPickGames();
-@@ -2811,6 +2863,7 @@ namespace banana
- 
- 	int Settings::pageWake(double t) const
- 	{
-+        if (page == MICTEST) return 50;
+ 		bool levels = false;
+ 		if (now >= nextLevels)
+ 		{
+@@ -3841,6 +3892,7 @@
+ 		// (Home server: a probe's or a pairing's answer, and the pairing screen's countdown)
+ 		if (hsBusy() || (hsStep && hsJob.running())) return 100;
+ 		if (hsStep == 3) return page == HOMESRV ? 250 : 500;
++		if (page == MICTEST) return 50;
  		if (scanJob.running() || statusJob.running() || artJob.running() || checkJob.running() || volJob.running() || betaJob.running()) return 100;
  		if (btListJob.running() || btScanJob.running() || btActJob.running()) return 100;
- 		if (pickLoading) return 150;	// (Choose games: the server's list as it comes)
-@@ -3098,23 +3151,23 @@ namespace banana
+ 		if (nameJob.running() || forgetJob.running() || hsStopGroup > 0) return 100;	// (a rename, a Forget, a pairing stopped and not gone yet)
+@@ -4161,23 +4213,23 @@
  		SPal p = pal(light);
  		const wifi::Network* cur = nsel < (int)nets.size() ? &nets[nsel] : nullptr;
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3164,16 +3217,16 @@ index ee1ceffb..3189a0b1 100644
 +		wrapped(help, 20, 50, 196, canvasWidth() - 100, 7, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("Networks", true, 22, 38, 28, p.ink);
  		std::string count = scanning && nets.empty() ? "Searching..." : std::to_string(nets.size()) + (nets.size() == 1 ? " network" : " networks");
-@@ -3317,8 +3370,8 @@ namespace banana
+@@ -4380,8 +4432,8 @@
  		SPal p = pal(light);
  		const bt::Device* cur = bsel < (int)btDevs.size() ? &btDevs[bsel] : nullptr;
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3181,7 +3234,7 @@ index ee1ceffb..3189a0b1 100644
  		icon("phone", 50, 56, 3);
  		text("Network", true, 17, 170, 62, p.muted, true, 1.4f);
  		text("Bluetooth devices", true, 30, 170, 88, p.ink);
-@@ -3327,16 +3380,16 @@ namespace banana
+@@ -4390,16 +4442,16 @@
  		std::string st = !btEnabled ? "Bluetooth is off"
  			: !btBusy.empty() ? (btVerb == "pair" ? "Pairing with " : btVerb == "connect" ? "Connecting to " : btVerb == "disconnect" ? "Disconnecting " : "Forgetting ") + btBusyName
  			: !connected.empty() ? "Connected to " + connected : "Nothing connected";
@@ -3195,18 +3248,18 @@ index ee1ceffb..3189a0b1 100644
 +		wrapped(help, 20, 50, 196, canvasWidth() - 100, 7, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("Devices", true, 22, 38, 28, p.ink);
  		std::string count = btScanning ? "Searching..." : std::to_string(btDevs.size()) + (btDevs.size() == 1 ? " device" : " devices");
-@@ -3377,19 +3430,20 @@ namespace banana
+@@ -4440,19 +4492,20 @@
  	void Settings::renderKeyboard()
  	{
  		SPal p = pal(light);
 +		const float fieldWidth = topWidth() - 100;
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3227,21 +3280,21 @@ index ee1ceffb..3189a0b1 100644
  			w = text(shown, true, 22, 0, 0, p.ink, false, 0, true);
  			text(shown, true, 22, 70, 165, p.ink);
  		}
-@@ -3412,11 +3466,11 @@ namespace banana
- 			: entry == ENTRY_GAME_NAME || entry == ENTRY_GAME_SORT ? "A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Kept in banana/game-titles.tsv on the card."
+@@ -4481,11 +4534,11 @@
  			: entry == ENTRY_ART_SEARCH ? "A types the key, B deletes, X capitals, L symbols, Y a space, START looks. A few words of the name are enough: the closest names come first."
+ 			: entry == ENTRY_GET_SEARCH ? "A types the key, B deletes, X capitals, L symbols, Y a space, START searches the server's games: part of a title or a file name is enough. Nothing typed: every game again."
  			: "A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Or tap the keys. Accounts are kept in banana/accounts.conf on the card.";
 -		wrapped(help, 20, 50, 252, 540, 6, message.empty() ? p.muted : p.accent);
 +		wrapped(help, 20, 50, 252, fieldWidth, 6, message.empty() ? p.muted : p.accent);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		// the text being typed, here too, so the keys and what they make are seen together
  		box("slot", true, 18, 12, 604, 56);
  		{
-@@ -3493,6 +3547,7 @@ namespace banana
+@@ -4579,6 +4632,7 @@
  		{ const char* tv = getenv("BANANA_VERSION"); version = tv ? tv : readLine("/etc/banana/version"); }
  		slot = readLine(runDir + "/slot");
  		{ const char* tb = getenv("BANANA_BOARD"); board = tb ? tb : readLine("/etc/banana/board"); }
@@ -3249,7 +3302,7 @@ index ee1ceffb..3189a0b1 100644
  		listPkgs();
  		readOnline();
  		downloading = false;
-@@ -3657,6 +3712,7 @@ namespace banana
+@@ -4743,6 +4797,7 @@
  
  	bool Settings::betaOn() const
  	{
@@ -3257,7 +3310,7 @@ index ee1ceffb..3189a0b1 100644
  		// the password kept (.beta) and the channel not turned off since (.channel says "github" then: the password stays)
  		return betaKept() && readLine(updatesDir + "/.channel") != "github";
  	}
-@@ -3689,6 +3745,11 @@ namespace banana
+@@ -4775,6 +4830,11 @@
  
  	Settings::Result Settings::pressBeta()
  	{
@@ -3269,15 +3322,15 @@ index ee1ceffb..3189a0b1 100644
  		if (betaJob.running() || downloading || checkJob.running()) return NONE;
  		if (!betaOn())
  		{
-@@ -3955,6 +4016,7 @@ namespace banana
+@@ -5067,6 +5127,7 @@
  	// the pattern on a screen, from y0 for h (640 x 480 units), through the values tried on the screen they correct
  	void Settings::colorsPattern(int screen, float y0, float h)
  	{
 +		const float width = panelWidth(screen);
- 		const bool through = colEdit.screen == screen && !colEdit.neutral();
+ 		const ScreenColors::Cal& cal = colEdit.cal[screen];
+ 		const bool through = !cal.neutral();	// (each screen through its own values, whatever the page changes: #74)
  		auto fillc = [&](float x, float y, float w, float hh, uint32_t rgb)
- 		{
-@@ -3964,17 +4026,17 @@ namespace banana
+@@ -5077,17 +5138,17 @@
  		switch (colPattern)
  		{
  		case 0:	// sixteen grey steps, black to white
@@ -3300,30 +3353,32 @@ index ee1ceffb..3189a0b1 100644
  		}
  	}
  
-@@ -3984,15 +4046,15 @@ namespace banana
+@@ -5097,16 +5158,16 @@
  		// the top screen: the pattern, its name on a strip at the top
- 		be->beginScreen(0);
+ 		beginScreen(0);
  		colorsPattern(0, 0, 480);
 -		be->fill(0, 0, X(640), X(30), Color::hex(0x101014));
 +		be->fill(0, 0, X(topWidth()), X(30), Color::hex(0x101014));
  		text(std::string("Screen colours  ·  ") + COL_PATTERNS[colPattern] + "  ·  L / R: another pattern", true, 15, 12, 7, Color::hex(0xd0d0d0));
 -		be->fill(0, X(450), X(640), X(30), Color::hex(0x101014));
 +		be->fill(0, X(450), X(topWidth()), X(30), Color::hex(0x101014));
- 		std::string hint = !message.empty() ? message : "Make the screen you correct look like the other one. X: no correction.";
+ 		std::string hint = !message.empty() ? message : colEdit.target == ScreenColors::BOTH ? "Both: a step moves each screen's own value. X: no correction on both." :
+ 			"Make one screen look like the other. X: no correction on it.";
 -		text(fit(hint, true, 14, 616), true, 14, 12, 457, Color::hex(0xd0d0d0));
-+		text(fit(hint, true, 14, canvasWidth() - 24), true, 14, 12, 457, Color::hex(0xd0d0d0));
++		text(fit(hint, true, 14, topWidth() - 24), true, 14, 12, 457, Color::hex(0xd0d0d0));
  		be->endScreen();
  		// the bottom screen: the same pattern above, the values below
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		colorsPattern(1, 0, 196);
  		be->fill(0, X(196), X(640), X(2), p.line);
  		for (int r = 0; r < COL_N; r++)
-@@ -4019,6 +4081,50 @@ namespace banana
+@@ -5136,7 +5197,51 @@
+ 		face("A", "Keep", 622 - aw, aw);
  		be->endScreen();
  	}
- 
++
 +    Settings::Result Settings::pressMic(Key k)
 +    {
 +        if (k == Key::B) { micTest.stop(); if (audioTest) audioTest(false); page = LIST; return MOVED; }
@@ -3332,7 +3387,7 @@ index ee1ceffb..3189a0b1 100644
 +        if ((k == Key::X || (k == Key::A && micRow == 1)) && micTest.ready()) { micTest.play(); return ACTED; }
 +        return NONE;
 +    }
-+
+ 
 +    void Settings::renderMic()
 +    {
 +        SPal p = pal(light);
@@ -3369,12 +3424,12 @@ index ee1ceffb..3189a0b1 100644
 +    }
 +
  	// ---- Speaker EQ ------------------------------------------------------------------------------------------------
- 	// Display & sound > Speaker EQ: on or off, the profile, and seven sliders that adjust it. Each slider shows the
+ 	// Look & sound > Speaker EQ: on or off, the profile, and seven sliders that adjust it. Each slider shows the
  	// curve's level at its frequency, the profile's to begin with (Tuned's 1 kHz starts at -10 dB), and a step moves
-@@ -4163,14 +4269,16 @@ namespace banana
+@@ -5281,14 +5386,16 @@
  
  		// the top screen: the curve the speakers play through now, 100 Hz to 20 kHz, -20 to +20 dB
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 +		const float graphWidth = canvasWidth() - 100;
 +		auto graphX = [&](double hz) { return EQ_GX + (eqX(hz) - EQ_GX) * graphWidth / EQ_GW; };
@@ -3391,7 +3446,7 @@ index ee1ceffb..3189a0b1 100644
  			if (db % 10) continue;	// (a line every 5 dB, a number every 10)
  			char l[8];
  			snprintf(l, sizeof l, db > 0 ? "+%d" : "%d", db);
-@@ -4179,33 +4287,33 @@ namespace banana
+@@ -5297,33 +5404,33 @@
  		}
  		for (int hz : { 100, 1000, 10000 })
  		{
@@ -3426,16 +3481,16 @@ index ee1ceffb..3189a0b1 100644
  		be->endScreen();
  
  		// the bottom screen: the rows, the sliders as bars from their 0 dB
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		for (int r = 0; r < EQ_ROWS; r++)
  		{
  			bool on = r == eqRow;
-@@ -4307,20 +4415,20 @@ namespace banana
+@@ -5425,20 +5532,20 @@
  		SPal p = pal(light);
  		bool busy = artJob.running();
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3453,13 +3508,13 @@ index ee1ceffb..3189a0b1 100644
 +		wrapped(help, 20, 50, 196, canvasWidth() - 100, 7, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("Box art", true, 22, 38, 28, p.ink);
  		std::string count = busy && !artMatching ? "Looking..." : std::to_string(artNames.size()) + (artNames.size() == 1 ? " name" : " names");
-@@ -4380,7 +4488,7 @@ namespace banana
+@@ -5498,7 +5605,7 @@
  			return MOVED;
  		}
  		case Key::X:
@@ -3468,10 +3523,10 @@ index ee1ceffb..3189a0b1 100644
  			{
  				// X, X: the kept beta password forgotten (the channel off; A asks for it again)
  				if (armed != 3001) { armed = 3001; return MOVED; }
-@@ -4438,13 +4546,13 @@ namespace banana
- 		const std::string handheld = bd == "rgds-plus" ? "RG DS Plus" : bd == "rgds" ? "RG DS" : "handheld";
+@@ -5557,13 +5664,13 @@
+ 		const std::string handheld = hw == "rgds-plus" ? "RG DS Plus" : hw == "rgds" ? "RG DS" : "handheld";
  		auto mb = [](long long b) { return std::to_string((b + 524288) / 1048576); };
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3485,7 +3540,7 @@ index ee1ceffb..3189a0b1 100644
  		// what the last check found
  		std::string found;
  		if (!applying && !updated)
-@@ -4454,7 +4562,7 @@ namespace banana
+@@ -5573,7 +5680,7 @@
  			else if (online.state == "none") found = "No release for the " + handheld + " yet";
  			else if (online.state == "error") found = "The check failed";
  		}
@@ -3494,7 +3549,7 @@ index ee1ceffb..3189a0b1 100644
  		std::string help, notes;
  		bool failedDl = !downloading && dlLine.compare(0, 8, "failed: ") == 0;
  		if (applying) help = "The new version is being written to the other slot and checked; this one isn't touched. Don't turn the handheld off. It takes a minute or two.";
-@@ -4482,7 +4590,8 @@ namespace banana
+@@ -5601,7 +5708,8 @@
  		}
  		else if (usel == 1)
  		{
@@ -3504,7 +3559,7 @@ index ee1ceffb..3189a0b1 100644
  			else if (!message.empty()) help = message;
  			else if (betaOn()) help = "Two channels: GitHub's releases, or the beta testers' builds on bananaos-cfw.dev. On: the beta builds. A, then A again, turns it off (GitHub again); the password is kept for turning it back on. X twice forgets the password.";
  			else if (betaKept()) help = "Two channels: GitHub's releases (now), or the beta testers' builds on bananaos-cfw.dev. A turns the beta channel on again with the password kept on the card; X twice forgets the password.";
-@@ -4500,12 +4609,12 @@ namespace banana
+@@ -5619,12 +5727,12 @@
  				(on > 0 ? "; X removes every package not newer than this version (" + (on == 1 ? std::string("1 package, ") : std::to_string(on) + " packages, ") + mb(ob) + " MB)." : ".");
  		}
  		float hy = found.empty() ? 196 : 214;
@@ -3514,13 +3569,13 @@ index ee1ceffb..3189a0b1 100644
 +		if (!notes.empty()) wrapped(notes, 18, 50, hy + 4 * 28 + 6, canvasWidth() - 100, 4, p.ink);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("Update packages", true, 22, 38, 28, p.ink);
  		std::string count = std::to_string(pkgs.size()) + (pkgs.size() == 1 ? " package" : " packages");
-@@ -4528,6 +4637,7 @@ namespace banana
+@@ -5647,6 +5755,7 @@
  				name = "Beta channel";
  				hot = armed == 3000 || betaJob.running();
  				tag = betaJob.running() ? "Checking..." : armed == 3000 ? "Press A again" : armed == 3001 ? "Press X again: forget" : betaOn() ? "On" : betaKept() ? "Off (password kept)" : "Off";
@@ -3528,7 +3583,7 @@ index ee1ceffb..3189a0b1 100644
  			}
  			else
  			{
-@@ -4544,6 +4654,7 @@ namespace banana
+@@ -5663,6 +5772,7 @@
  		float bw = faceWidth("B", "Back");
  		if (!applying) face("B", "Back", 18, bw);
  		std::string act = updated ? "Restart" : applying ? "" : usel == 0 ? oact
@@ -3536,10 +3591,10 @@ index ee1ceffb..3189a0b1 100644
  			: usel == 1 ? (betaJob.running() ? "" : !betaOn() ? "Turn on" : armed == 3000 ? "Confirm" : "Turn off")
  			: armed == 1000 + usel - 2 ? "Confirm" : "Update";
  		if (!act.empty())
-@@ -4634,23 +4745,23 @@ namespace banana
+@@ -5753,23 +5863,23 @@
  		const int VIS = 8;
  		const std::string ver = readLine("/etc/banana/version");
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3561,30 +3616,38 @@ index ee1ceffb..3189a0b1 100644
  		}
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		for (int r = 0; r < VIS && crTop + r < (int)crLines.size(); r++)
  		{
  			int v = crLines[crTop + r];
-@@ -4808,30 +4919,30 @@ namespace banana
+@@ -6201,13 +6311,13 @@
  		long long chosenBytes = 0; int chosenN = 0;
  		for (auto& g : pickGames) if (g.on) { chosenBytes += g.bytes; chosenN++; }
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
 +		box("hero", false, 18, 20, topWidth() - 36, 436);
  		icon("phone", 50, 56, 3);
  		text("Home server", true, 17, 170, 62, p.muted, true, 1.4f);
- 		text("Choose games", true, 30, 170, 88, p.ink);
--		text(fit(std::to_string(chosenN) + (chosenN == 1 ? " game" : " games") + " chosen, " + size(chosenBytes), true, 22, 420), true, 22, 170, 130, p.accent);
-+		text(fit(std::to_string(chosenN) + (chosenN == 1 ? " game" : " games") + " chosen, " + size(chosenBytes), true, 22, canvasWidth() - 220), true, 22, 170, 130, p.accent);
+ 		text(pickGet ? "Get games" : "Choose games", true, 30, 170, 88, p.ink);
+ 		if (!pickGet || chosenN > 0)	// (Get games: said once a game waits)
+-			text(fit(std::to_string(chosenN) + (chosenN == 1 ? " game " : " games ") + (pickGet ? "waiting, " : "chosen, ") + size(chosenBytes), true, 22, 420), true, 22, 170, 130, p.accent);
++			text(fit(std::to_string(chosenN) + (chosenN == 1 ? " game " : " games ") + (pickGet ? "waiting, " : "chosen, ") + size(chosenBytes), true, 22, topWidth() - 220), true, 22, 170, 130, p.accent);
  		std::string help = pickLoading ? "Asking the server for its games..." : !pickError.empty() ? pickError
- 			: pickLevel == 0 ? "A opens a system. X ticks all of its games, or unticks them when all are ticked. B saves and goes back."
- 			: "A ticks or unticks a game. X: all of this system's, or none. L and R jump a page. Games already on the card say so. B goes back to the systems.";
--		wrapped(help, 20, 50, 196, 540, 6, p.muted);
-+		wrapped(help, 20, 50, 196, canvasWidth() - 100, 6, p.muted);
+ 			: pickGet && !message.empty() ? message
+ 			: pickGet ? (pickLevel == 0 ? "A opens a system. Y searches every system. X gets the server's list again."
+@@ -6219,25 +6329,26 @@
+ 		// shown above it)
+ 		const bool bar = pickGet && syncing();
+ 		const bool said = !pickLoading && (!pickError.empty() || (pickGet && !message.empty()));
+-		if (!bar || said) wrapped(help, 20, 50, 196, 540, bar ? 2 : 6, p.muted);
+-		if (bar) syncBar(50, said ? 262 : 214, 540);	// (the sync bringing them, as the Sync row shows it)
++		const float helpW = topWidth() - 100;
++		if (!bar || said) wrapped(help, 20, 50, 196, helpW, bar ? 2 : 6, p.muted);
++		if (bar) syncBar(50, said ? 262 : 214, helpW);	// (the sync bringing them, as the Sync row shows it)
  		if (pickLevel == 1 && !pickGames.empty())
  		{
  			auto v = pickList();
@@ -3592,20 +3655,24 @@ index ee1ceffb..3189a0b1 100644
  			{
  				const PickGame& g = pickGames[v[pickSel]];
 -				text(fit(g.title, true, 24, 540), true, 24, 50, 340, p.ink);
--				text(fit(size(g.bytes) + (g.there ? " · on the card" : "") + (g.on ? " · chosen" : ""), false, 20, 540), false, 20, 50, 378, p.muted);
-+				text(fit(g.title, true, 24, canvasWidth() - 100), true, 24, 50, 340, p.ink);
-+				text(fit(size(g.bytes) + (g.there ? " · on the card" : "") + (g.on ? " · chosen" : ""), false, 20, canvasWidth() - 100), false, 20, 50, 378, p.muted);
++				text(fit(g.title, true, 24, topWidth() - 100), true, 24, 50, 340, p.ink);
+ 				std::string st = pickGet ? (!g.failed.empty() ? " · didn't come" : g.on ? " · waiting to download" : g.there ? " · on the card" : "") : std::string(g.there ? " · on the card" : "") + (g.on ? " · chosen" : "");
+-				text(fit((pickSysSel < 0 ? sysName(g.sys) + " · " : std::string()) + size(g.bytes) + st, false, 20, 540), false, 20, 50, 378, p.muted);
++				text(fit((pickSysSel < 0 ? sysName(g.sys) + " · " : std::string()) + size(g.bytes) + st, false, 20, topWidth() - 100), false, 20, 50, 378, p.muted);
+ 				// (why, as the sync said it: the next sync tries again, A takes it off the list)
+-				if (pickGet && !g.failed.empty()) text(fit(g.failed + ". The next sync tries again.", false, 18, 540), false, 18, 50, 408, Color::hex(0xff8a96));
++				if (pickGet && !g.failed.empty()) text(fit(g.failed + ". The next sync tries again.", false, 18, topWidth() - 100), false, 18, 50, 408, Color::hex(0xff8a96));
  			}
  		}
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
- 		std::string head = pickLevel == 0 ? std::string("Systems") : sysName(pickSys[pickSysSel]);
- 		text(fit(head, true, 22, 420), true, 22, 38, 28, p.ink);
-@@ -4895,7 +5006,7 @@ namespace banana
+ 		std::string head = pickLevel == 0 ? std::string("Systems") : pickSysSel < 0 ? std::string("Every system") : sysName(pickSys[pickSysSel]);
+ 		if (pickLevel == 1 && !pickQuery.empty()) head += ": \"" + pickQuery + "\"";
+@@ -6527,7 +6638,7 @@
  		// Carts change with it)
  		std::string id = value;
  		for (auto& c : id) if (!isalnum((unsigned char)c) && c != '-' && c != '_') c = '_';
@@ -3614,19 +3681,21 @@ index ee1ceffb..3189a0b1 100644
  		struct stat st;
  		std::string tp = themePath(value);
  		if (!tp.empty() && stat(tp.c_str(), &st) == 0) what += "|" + std::to_string((long long)st.st_size) + "|" + std::to_string((long long)st.st_mtime);
-@@ -4940,7 +5051,7 @@ namespace banana
+@@ -6572,8 +6683,8 @@
  			bool ownTop = top.compare(0, dir.size() + 1, dir + "/") != 0;	// the theme's own picture: never written over
  			std::string id = bot.substr(dir.size() + 1, bot.size() - dir.size() - 1 - 17);	// (less "-<8 hex>-bot.png")
  			cmd += "mkdir -p \"$D/x\" && printf 'theme = %s\\n' " + q(v) + " > \"$D/x/settings.conf\" && timeout 40 " + q(exe) +
 -				" --headless \"$D/x/\" --size 640x480 " + thumbArgs + " --data \"$D/x\" --script 'home 0; wait 1500; shot s' >/dev/null 2>&1 && " +
+-				"mkdir -p " + q(dir) + " && rm -f " + q(dir + "/" + id) + "-???????\?-???.png; " +
 +				" --headless \"$D/x/\" --size 640x480 --top-width " + std::to_string((int)std::lround(topWidth())) + " " + thumbArgs + " --data \"$D/x\" --script 'home 0; wait 1500; shot s' >/dev/null 2>&1 && " +
- 				"mkdir -p " + q(dir) + " && rm -f " + q(dir + "/" + id) + "-????????-???.png; " +
++				"mkdir -p " + q(dir) + " && rm -f " + q(dir + "/" + id) + "-????????-???.png; " +
  				(ownTop ? std::string() : "mv \"$D/x/s-top.png\" " + q(top) + "; ") + "mv \"$D/x/s-bot.png\" " + q(bot) + "; rm -rf \"$D/x\"; ";
  		}
-@@ -5009,24 +5120,35 @@ namespace banana
+ 		if (cmd.empty()) return;
+@@ -6641,24 +6752,35 @@
  		for (auto& it : items) if (it.key == "theme") cur = it.at;
  		const std::string& v = thValues.empty() ? std::string() : thValues[thSel];
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3661,13 +3730,13 @@ index ee1ceffb..3189a0b1 100644
  		}
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		for (int i = thTop; i < thTop + 6 && i < (int)thValues.size(); i++)
  		{
  			bool on = i == thSel;
-@@ -5034,7 +5156,7 @@ namespace banana
+@@ -6666,7 +6788,7 @@
  			box(on ? "pick" : "slot", on, x, y, 196, 158);
  			float tx = x + 18, ty = y + 10, tw = 160, th = 120;
  			be->fill(std::round(X(tx - 1)), std::round(X(ty - 1)), std::round(X(tw + 2)), std::round(X(th + 2)), p.line);
@@ -3676,10 +3745,10 @@ index ee1ceffb..3189a0b1 100644
  			text(fit(thNames[i], true, 16, 176), true, 16, x + 10, y + 134, on ? p.onPick : i == cur ? p.accent : p.muted);
  		}
  		box("bubble", false, 18, 14, 604, 54);
-@@ -5137,18 +5259,18 @@ namespace banana
+@@ -6769,18 +6891,18 @@
  		};
  
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3694,13 +3763,13 @@ index ee1ceffb..3189a0b1 100644
 +		wrapped("The language of the menu and the settings. Lines not yet translated stay in English.", 20, 50, 250, canvasWidth() - 100, 4, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		for (int r = 0; r < LANG_VIS && langTop + r < (int)langList.size(); r++)
  		{
  			const int v = langTop + r;
-@@ -5218,13 +5340,13 @@ namespace banana
+@@ -6850,13 +6972,13 @@
  		auto centred = [&](const std::string& t, bool medium, float size, float top, const Color& c)
  		{
  			float w = raw(t, medium, size, 0, 0, c, true);
@@ -3709,7 +3778,7 @@ index ee1ceffb..3189a0b1 100644
  		};
  		const std::string Q = "Change the menu's language?", N = "No, keep it", Y = "Yes, change it";
  
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3717,7 +3786,7 @@ index ee1ceffb..3189a0b1 100644
  		centred(here(Q), true, 26, 120, p.ink);
  		centred(there(Q), true, 26, 168, p.ink);
  		centred(fromName + "  >  " + toName, true, 24, 250, p.accent);
-@@ -5243,11 +5365,11 @@ namespace banana
+@@ -6875,11 +6997,11 @@
  		{
  			rawText = true;
  			float w = text(t, medium, size, 0, 0, c, false, 0, true);
@@ -3725,16 +3794,16 @@ index ee1ceffb..3189a0b1 100644
 +			text(t, medium, size, std::round(centeredX(w)), top, c);
  			rawText = false;
  		};
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		centred(title, true, 22, 92, p.muted);
  		for (int b = 0; b < 2; b++)
  		{
-@@ -5307,13 +5429,13 @@ namespace banana
+@@ -6939,13 +7061,13 @@
  	{
  		SPal p = pal(light);
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3748,7 +3817,7 @@ index ee1ceffb..3189a0b1 100644
  		be->endScreen();
  		char keep[96];
  		snprintf(keep, sizeof keep, lang::tr("Keep %s").c_str(), hotOld.c_str());
-@@ -5340,17 +5462,17 @@ namespace banana
+@@ -6972,17 +7094,17 @@
  		auto centred = [&](const std::string& t, bool medium, float size, float top, const Color& c)
  		{
  			float w = text(t, medium, size, 0, 0, c, false, 0, true);
@@ -3756,45 +3825,47 @@ index ee1ceffb..3189a0b1 100644
 +			text(t, medium, size, std::round(centeredX(w)), top, c);
  		};
  
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, topWidth(), 480);
  		centred(title, true, 30, 196, p.ink);
  		centred(applying ? "Don't turn the handheld off" : ver, true, 20, 244, p.muted);
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		centred(ver, true, 30, 92, p.ink);
  		centred(step, true, 22, 142, failed ? p.accent : p.muted);
  		if (!failed)
-@@ -5858,19 +5980,19 @@ namespace banana
+@@ -7656,13 +7778,13 @@
  			: std::string(pgArtDone ? "Fetched" : "Find it by name"); };
  
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
 +		box("hero", false, 18, 20, topWidth() - 36, 436);
  		icon(pgNds ? "nds" : "gamepad", 50, HEAD_ICON_Y, 3);
- 		text(row == PG_EMU ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_ACH ? "This game's achievements" : "This game's box art",
+ 		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
  			true, 17, 170, HEAD_SECTION_Y, p.muted, true, 1.4f);
 -		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, 420, p.ink, true); }
 -		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, 420, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);
-+		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, canvasWidth() - 220, p.ink, true); }
-+		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, canvasWidth() - 220, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);
- 		std::string help = gameHelpOf(row);
- 		helpText(help, HELP_TOP, HELP_BOTTOM, p.muted);
++		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, topWidth() - 220, p.ink, true); }
++		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, topWidth() - 220, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);
+ 		float helpTop = HELP_TOP;
+ 		if (!pgPath.empty())
+ 		{
+@@ -7675,7 +7797,7 @@
  		be->endScreen();
  
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text("This game", true, 22, 38, 28, p.ink);
  		for (int r = pgTop; r < n && r < pgTop + ROWS; r++)
-@@ -6221,7 +6343,7 @@ namespace banana
+@@ -8117,7 +8239,7 @@
  			{ ".........", "........#", ".......##", "......##.", "#....##..", "##..##...", ".####....", "..##.....", "........." },
  			{ "##.....##", ".##...##.", "..##.##..", "...###...", "...###...", "..##.##..", ".##...##.", "##.....##", "........." } };
  		const Color light = Color::hex(0xf1ede2), acc = Color::hex(toastAccent);
@@ -3803,7 +3874,7 @@ index ee1ceffb..3189a0b1 100644
  		float bs = 48, tx = 16, ty = 12;
  		be->fill(std::round(X(tx)), std::round(X(ty)), std::round(X(bs)), std::round(X(bs)), acc);
  		int k = std::max(1, (int)std::lround(X(bs) / 14));
-@@ -6229,8 +6351,8 @@ namespace banana
+@@ -8125,8 +8247,8 @@
  		for (int r = 0; r < 9; r++)
  			for (int c = 0; c < 9; c++)
  				if (SIGN[toastIcon][r][c] == '#') be->fill(std::round(ox + c * k), std::round(oy + r * k), (float)k, (float)k, Color::hex(0x12181f));
@@ -3814,10 +3885,10 @@ index ee1ceffb..3189a0b1 100644
  	}
  
  	// ---- the first-time setup ----------------------------------------------------------------------------------
-@@ -6660,8 +6782,8 @@ namespace banana
+@@ -8558,8 +8680,8 @@
  
  		// ---- top panel: the step, its title and state, what it is for, the result ----
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		box("screen", false, 0, 0, 640, 480);
 -		box("hero", false, 18, 20, 604, 436);
 +		box("screen", false, 0, 0, topWidth(), 480);
@@ -3825,7 +3896,7 @@ index ee1ceffb..3189a0b1 100644
  		icon(icons[sl], 50, 52, 3);
  		std::string stepLine = lang::tr("First-time setup") + "  \xc2\xb7  " + lang::tr("Step {n} of {m}");
  		for (auto [k, v] : { std::pair<std::string, std::string>{ "{n}", std::to_string(wsel + 1) }, { "{m}", std::to_string(nSteps) } })
-@@ -6670,7 +6792,7 @@ namespace banana
+@@ -8568,7 +8690,7 @@
  		text(stepLine, true, 17, 170, 58, p.muted, true, 1.4f);
  		rawText = false;
  		text(titles[sl], true, 30, 170, 84, p.ink);
@@ -3834,7 +3905,7 @@ index ee1ceffb..3189a0b1 100644
  		float y = 186;
  		if (sl == SL_DONE)
  		{
-@@ -6679,7 +6801,7 @@ namespace banana
+@@ -8577,7 +8699,7 @@
  			{
  				sign(st == 1 ? 1 : st == 0 ? 2 : 0, 50, y + 3, st == 1 ? good : st == 0 ? bad : p.muted);
  				float lw = text(label, true, 19, 80, y, p.ink);
@@ -3843,8 +3914,8 @@ index ee1ceffb..3189a0b1 100644
  				y += 34;
  			};
  			auto skipped = [&](Slide x) { for (int i = 0; i < nSteps; i++) if (slides[i] == x) return (bool)wskipped[i]; return false; };
-@@ -6693,11 +6815,11 @@ namespace banana
- 			row("Box art", scraping() ? "Fetching in the background" : scrapeLine.compare(0, 4, "done") == 0 ? scrapeShort() :
+@@ -8591,11 +8713,11 @@
+ 			row("Scrape artworks", scraping() ? "Fetching in the background" : scrapeLine.compare(0, 4, "done") == 0 ? scrapeShort() :
  				artBefore ? std::to_string(art.first) + " of " + std::to_string(art.second) + " games have art" : skipped(SL_ART) ? "Skipped" : "Not fetched",
  				scraping() || scrapeLine.compare(0, 4, "done") == 0 || artBefore ? 1 : -1);
 -			wrapped(help, 18, 50, y + 10, 540, 2, p.muted);
@@ -3857,7 +3928,7 @@ index ee1ceffb..3189a0b1 100644
  			y = 312;
  			if (sl == SL_WIFI && (testing || tLink >= 0))
  			{
-@@ -6710,7 +6832,7 @@ namespace banana
+@@ -8608,7 +8730,7 @@
  			else if (sl == SL_RA && (raCheck || raKind))
  				check(raCheck ? -1 : raKind == 1 ? 1 : raKind == 4 ? -2 : 0, raCheck ? "Asking retroachievements.org..." : raLine, y);
  			else if (sl == SL_ART && scraping())
@@ -3866,19 +3937,19 @@ index ee1ceffb..3189a0b1 100644
  			else if (sl == SL_LANG)
  			{
  				// who translated each language (the translators' credit, as on the Language row)
-@@ -6731,7 +6853,7 @@ namespace banana
+@@ -8629,7 +8751,7 @@
  
  		// ---- bottom panel: the step's progress, the choices, B and A ----
- 		be->beginScreen(1);
+ 		beginScreen(1);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		box("bubble", false, 18, 14, 604, 54);
  		text(titles[sl], true, 22, 38, 28, p.ink);
  		// the progress: a square a step, the one now wider, in the accent; done ones light, the rest dim
-@@ -6791,13 +6913,13 @@ namespace banana
+@@ -8689,13 +8811,13 @@
  	{
  		SPal p = pal(light);
- 		be->beginScreen(0);
+ 		beginScreen(0);
 -		be->fill(0, 0, X(640), X(480), Color::hex(0x000000));
 +		be->fill(0, 0, X(topWidth()), X(480), Color::hex(0x000000));
  		float w = text(l1, true, size, 0, 0, p.ink, false, 0, true);
@@ -3891,19 +3962,20 @@ index ee1ceffb..3189a0b1 100644
 +			text(l2, false, 20, std::round(centeredX(w2)), y + size * 1.6f, Color::hex(0xa39d8e));
  		}
  		be->endScreen();
- 		be->beginScreen(1);
+ 		beginScreen(1);
 diff --git a/ui/src/settings.h b/ui/src/settings.h
-index 7ec77aff..0387c394 100644
+index 822dda3f..76933ae6 100644
 --- a/ui/src/settings.h
 +++ b/ui/src/settings.h
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  #pragma once
  #include "complink.h"
+ #include "parental.h"
 +#include "mic_test.h"
  // banana-ui: the settings screen (Start in the menu), drawn in ROCKNIXDS Pixel's look with the engine's own pieces
  // (its box styles painted by rnds::paintBox, Pixelify Sans, the theme's pixel icons). Bottom panel: the list, one
  // row per setting in the slots' style, ◀ value ▶ on the right, and the B / A chips; top panel: the setting's
-@@ -39,6 +40,7 @@ namespace banana
+@@ -41,6 +42,7 @@ namespace banana
  	class VirtualKeyboard;	// (vkbd.h: the panel's keyboard, on /dev/uinput)
  	class Settings
  	{
@@ -3911,7 +3983,7 @@ index 7ec77aff..0387c394 100644
  	public:
  		// every Settings row's help and every game page row's (as the panel would lay it out now: the language's too)
  		// that doesn't fit its box at the smallest size, one line each to log; and how many were checked (ui/tests)
-@@ -100,7 +102,8 @@ namespace banana
+@@ -115,7 +117,8 @@ namespace banana
  		bool typing() const { return mOpen && page == KEYBOARD; }
  		bool devOn = false;		// System's Developer options row unlocked (settings.conf's developer; PR #94)
  		int aboutTaps = 0;		// A's on System > About so far (seven unlock it)
@@ -3921,7 +3993,7 @@ index 7ec77aff..0387c394 100644
  
  		// The game panel (settings.cpp, end): while a RetroArch game runs on one panel through a DRM lease, the other
  		// shows the game's RetroAchievements (progress and the latest unlocks with their badges) and touch tiles for
-@@ -123,6 +126,8 @@ namespace banana
+@@ -141,6 +144,8 @@ namespace banana
  		// dimmed bottom panel, as a touch does (gameplay buttons don't)
  		bool gameWake() { bool w = wake; wake = false; return w; }
  		void gameRender();
@@ -3930,25 +4002,25 @@ index 7ec77aff..0387c394 100644
  		GameAction gameTouch(float x, float y, bool down);	// device px on the panel's screen
  		bool gameKeysOpen() const { return gKeysOpen; }	// (tests: the panel's keyboard page is up)
  		// (tests: what the GBA Pokémon companion's panel shows: "game" (the tiles), "pages:<page>", "" without one; the
-@@ -158,7 +163,7 @@ namespace banana
+@@ -179,7 +184,7 @@ namespace banana
  
  		// what the host has to do after an input (ACTED: a page did something that changes no setting, as Files' copy or
  		// rename: the select sound alone, not CHANGED's settings.conf read again and the menu's texts made again)
--		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED };
-+		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, FAST_POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED };
- 		// DELETED: the game page's Delete game removed the ROM (deletedFiles says what went): the library read again
- 		// SELECT in the menu: the keyboard alone, for a search of the games; SEARCH when it is done, with the text in
- 		// searchText (empty: the search taken away)
-@@ -205,7 +210,7 @@ namespace banana
+-		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED, LAUNCH };
++		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, FAST_POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED, LAUNCH };
+ 		// LAUNCH: an entry of the library to start (launchPath: Other systems > Open RetroArch; the Settings already closed)
+ 		std::string launchPath;
+ 		static constexpr const char* RA_MENU_ENTRY = "/usr/share/banana/apps/retroarch/RetroArch.app";
+@@ -234,7 +239,7 @@ namespace banana
  		void banner(const std::string& title, const std::string& body, int sign, uint32_t accent);
  		// the volume or brightness keys' level: a small bubble near the bottom of the panel, its label, the percent and
  		// a bar (drawn like notice)
 -		void level(const std::string& label, int percent);
 +		void level(const std::string& label, int percent, int screen = 0);
- 		// a pop-up along the top of the top panel in ROCKNIXDS's look (the RetroAchievements account check's result);
- 		// the host draws it over the top panel while Settings is open
- 		void drawToast(double nowMs);
-@@ -249,12 +254,16 @@ namespace banana
+ 		// Parental controls' play time left today (minutes, rounded up), as a pill centred on (cx, cy) on the top
+ 		// screen, over every theme's status bar: in the accent, red for the last 5 minutes; "20 min" and no "left" when
+ 		// it wouldn't fit in room
+@@ -285,6 +290,10 @@ namespace banana
  		const Item* itemByKey(const std::string& key) const;	// the first row with that key, or none
  		Result pressGroups(Key k);
  		void renderGroups();
@@ -3959,14 +4031,16 @@ index 7ec77aff..0387c394 100644
  		bool downOnRow = false;
  		float downX = 0, downY = 0;
  		std::string about, wifiInfo, ip;
+@@ -292,7 +301,7 @@ namespace banana
+ 		std::vector<std::pair<std::string, std::string>> aboutFacts;
  
  		// the Wi-Fi pages: the networks around, and the keyboard for a password (settings-wifi.cpp)
--		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, ACHIEVEMENTS } page = LIST;
-+		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, ACHIEVEMENTS, MICTEST } page = LIST;
+-		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, SAVES, HOMESRV, ACHIEVEMENTS, TEXT, PIN, KIDGAMES } page = LIST;
++		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, SAVES, HOMESRV, ACHIEVEMENTS, TEXT, PIN, KIDGAMES, MICTEST } page = LIST;
  		// Home server > Choose games: the server's games (banana-sync games), a system at a time, ticked to sync
- 		struct PickGame { std::string sys, key, title; long long bytes = 0; bool on = false, there = false; };
+ 		struct PickGame { std::string sys, key, title, failed; long long bytes = 0; bool on = false, there = false; };	// failed: why its download didn't come (Get games)
  		std::vector<PickGame> pickGames;
-@@ -625,6 +634,10 @@ namespace banana
+@@ -752,6 +761,10 @@ namespace banana
  
  		// drawing, in CSS px of a 640x480 panel
  		float X(float v) const { return v * s; }
@@ -3977,7 +4051,7 @@ index 7ec77aff..0387c394 100644
  		// motion: the list's highlight and scroll ease toward sel and top (in rows), the groups' highlight toward gsel
  		// (column and row); advanced at each render by the time since the last one
  		float aPick = -1, aTop = -1, aCol = -1, aRow = -1;
-@@ -740,6 +753,7 @@ namespace banana
+@@ -958,6 +971,7 @@ namespace banana
  		// opens the pages, a tap types the key into the game
  		VirtualKeyboard* vkbd = nullptr;
  		bool gKeysOpen = false;
@@ -4042,13 +4116,13 @@ index a87b0f44..819d36ab 100644
  		text(lang::tr("Achievements"), true, 22, 38, 28, p.ink);
  		if (ready)
 diff --git a/ui/src/settings_bshare.cpp b/ui/src/settings_bshare.cpp
-index e9b10b7d..870c5a41 100644
+index 53125e20..16b00084 100644
 --- a/ui/src/settings_bshare.cpp
 +++ b/ui/src/settings_bshare.cpp
-@@ -859,23 +859,23 @@ namespace banana
+@@ -860,23 +860,23 @@ namespace banana
  			Top t = topPanel(r);
  			rnds::Backend* be = ui->be;
- 			be->beginScreen(0);
+ 			ui->beginScreen(0);
 -			ui->box("screen", false, 0, 0, 640, 480);
 -			ui->box("hero", false, 18, 20, 604, 436);
 +			ui->box("screen", false, 0, 0, ui->topWidth(), 480);
@@ -4073,20 +4147,20 @@ index e9b10b7d..870c5a41 100644
  			}
  			be->endScreen();
  
- 			be->beginScreen(1);
+ 			ui->beginScreen(1);
 -			ui->box("screen", false, 0, 0, 640, 480);
 +			ui->box("screen", false, 0, 0, ui->canvasWidth(), 480);
  			ui->box("bubble", false, 18, 14, 604, 54);
  			std::string count = r.empty() ? "" : std::to_string(sel[sub] + 1) + " / " + std::to_string(r.size());
  			if (sub == FILES && !marked.empty()) count = std::to_string(marked.size()) + " chosen";
 diff --git a/ui/src/settings_files.cpp b/ui/src/settings_files.cpp
-index 5c8640f9..cd4dbffe 100644
+index e84e8865..eeecfc7d 100644
 --- a/ui/src/settings_files.cpp
 +++ b/ui/src/settings_files.cpp
-@@ -1064,22 +1064,22 @@ namespace banana
+@@ -1086,22 +1086,22 @@ namespace banana
  			Top t = topPanel(r);
  			rnds::Backend* be = ui->be;
- 			be->beginScreen(0);
+ 			ui->beginScreen(0);
 -			ui->box("screen", false, 0, 0, 640, 480);
 -			ui->box("hero", false, 18, 20, 604, 436);
 +			ui->box("screen", false, 0, 0, ui->topWidth(), 480);
@@ -4109,26 +4183,26 @@ index 5c8640f9..cd4dbffe 100644
  			}
  			be->endScreen();
  
- 			be->beginScreen(1);
+ 			ui->beginScreen(1);
 -			ui->box("screen", false, 0, 0, 640, 480);
 +			ui->box("screen", false, 0, 0, ui->canvasWidth(), 480);
  			ui->box("bubble", false, 18, 14, 604, 54);
  			std::string count = r.empty() ? "" : sub == JOB ? plural((long long)r.size(), "item", "items") : std::to_string(sel[sub] + 1) + " / " + std::to_string(r.size());
  			if (sub == FOLDER && !marked.empty()) count = std::to_string(marked.size()) + " marked";
 diff --git a/ui/src/settings_gamepanel.cpp b/ui/src/settings_gamepanel.cpp
-index 20f87764..6a2be43c 100644
+index f1a518c9..769a5319 100644
 --- a/ui/src/settings_gamepanel.cpp
 +++ b/ui/src/settings_gamepanel.cpp
-@@ -359,6 +359,8 @@ namespace banana
- 	void Settings::gameOpen(const std::string& title, const std::string& system, int screen, bool touch)
- 	{
- 		gTitle = title; gSystem = system; gScreen = screen; gTouch = touch;
+@@ -364,6 +364,8 @@ namespace banana
+ 		// Settings > Other systems > Second screen > Game panel theme > Dark (#75): the panel in the dark palette under a
+ 		// light theme, for this game; gameClose puts the theme back before the menu is drawn again
+ 		if (light && getConfValue(data + "/settings.conf", "retroarch_panel_theme", "theme") == "dark") { setVariant("dark"); gPanelDark = true; }
 +        std::string board; std::ifstream("/etc/banana/board") >> board;
 +        gNativeMenu = board == "duolite"; gMenuRequested = false;
  		gFlash = gDown = -1; gSeen = -1; awardsSeen = 0; wake = false;
  		gKeysOpen = false; gKeyPage = 0; gKeyShift = 0; gKeyTyped.clear();
  		gcView = gcLast = gcomp::P_STATUS; gcScreen = 0; gcScreens = 1; gcList = gcRow = -1; gcBattle = false; gcHits.clear();
-@@ -743,6 +745,7 @@ namespace banana
+@@ -760,6 +762,7 @@ namespace banana
  	Settings::GameAction Settings::gameTouch(float x, float y, bool down)
  	{
  		float lx = x / s, ly = y / s;
@@ -4136,7 +4210,7 @@ index 20f87764..6a2be43c 100644
  		int hit = -1;
  		// the on-screen keyboard (the Keys tile): a key types on the press, the bar's pages and Done on the release
  		if (gKeysOpen)
-@@ -875,9 +878,12 @@ namespace banana
+@@ -892,9 +895,12 @@ namespace banana
  			fprintf(stderr, "game panel: keyboard open (%s)\n", vkbd && vkbd->ready() ? "the virtual keyboard is there" : "no virtual keyboard");
  			return G_NONE;
  		}
@@ -4149,23 +4223,23 @@ index 20f87764..6a2be43c 100644
  	void Settings::gameKeyTap(int code, bool shift, const char* label)
  	{
  		if (code == -1) { gKeyShift ^= 1; return; }	// the shift toggle (sticky: shift then the letters)
-@@ -963,7 +969,7 @@ namespace banana
+@@ -980,7 +986,7 @@ namespace banana
  			for (auto& r : rows) raw->wantBadge(raw, r.badge);
  		}
- 		be->beginScreen(gScreen);
+ 		beginScreen(gScreen);
 -		box("screen", false, 0, 0, 640, 480);
 +		box("screen", false, 0, 0, canvasWidth(), 480);
  		if (gKeysOpen) { gameKeysFrame(p); be->endScreen(); return; }	// (the panel is the keyboard while it is open)
  		if (gAchOpen) { gameAchFrame(p); be->endScreen(); return; }	// (and the achievements list while it is)
  		bool pk = companion && companion->active();
 diff --git a/ui/src/settings_servers.cpp b/ui/src/settings_servers.cpp
-index 839c31d0..a61f5204 100644
+index 89a732a0..555598cf 100644
 --- a/ui/src/settings_servers.cpp
 +++ b/ui/src/settings_servers.cpp
-@@ -1714,24 +1714,24 @@ namespace banana
+@@ -1715,24 +1715,24 @@ namespace banana
  			Top t = topPanel(r);
  			rnds::Backend* be = ui->be;
- 			be->beginScreen(0);
+ 			ui->beginScreen(0);
 -			ui->box("screen", false, 0, 0, 640, 480);
 -			ui->box("hero", false, 18, 20, 604, 436);
 +			ui->box("screen", false, 0, 0, ui->topWidth(), 480);
@@ -4191,7 +4265,7 @@ index 839c31d0..a61f5204 100644
  			}
  			be->endScreen();
  
- 			be->beginScreen(1);
+ 			ui->beginScreen(1);
 -			ui->box("screen", false, 0, 0, 640, 480);
 +			ui->box("screen", false, 0, 0, ui->canvasWidth(), 480);
  			ui->box("bubble", false, 18, 14, 604, 54);

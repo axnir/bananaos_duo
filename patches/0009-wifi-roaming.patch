@@ -1,6 +1,8 @@
+diff --git a/system/rootfs/usr/libexec/banana/wifi b/system/rootfs/usr/libexec/banana/wifi
+index 9860f42e..6f65a1d6 100755
 --- a/system/rootfs/usr/libexec/banana/wifi
 +++ b/system/rootfs/usr/libexec/banana/wifi
-@@ -38,7 +38,15 @@
+@@ -65,7 +65,15 @@ up() {
          return 0
      fi
      # with no known network in reach, scans back off from every 3 s to every 5 min (the radio mostly asleep)
@@ -15,5 +17,5 @@
 +      fi
 +      [ -f $CONF ] && cat $CONF; } > /run/banana/wpa.conf
      chmod 600 /run/banana/wpa.conf
+     [ -f "$DOWN_REQ" ] && return 0
      ip link set wlan0 up
-     wpa_supplicant -B -i wlan0 -c /run/banana/wpa.conf -P /run/banana/wpa.pid 9>&- || return 1

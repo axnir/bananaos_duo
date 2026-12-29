@@ -1,9 +1,20 @@
+diff --git a/ui/assets/rnds/systems.cfg b/ui/assets/rnds/systems.cfg
+index 9cd76dd5..f4d981ae 100644
 --- a/ui/assets/rnds/systems.cfg
 +++ b/ui/assets/rnds/systems.cfg
-@@ -93,3 +93,12 @@
- activity                                                recent.png      #7ac96b   Banana [app]
- # Game & Watch (systems.conf's [gameandwatch], MAME): a Multi Screen unit, open, in Donkey Kong II's colours
- gameandwatch,gw                                         gameandwatch.png  #cc6234
+@@ -33,7 +33,7 @@ recently-played                                         recent.png      #e8a33d
+ # as a system of one entry, so each has a tile on the shelf), and the Apps shelf of what the Store installed
+ dodakvarter                                             dodakvarter.png #b8323a   ROCKNIXDS [app]
+ rocknixdsbank                                           poketool.png    #3d6fb8   ROCKNIXDS [app]
+-rocknixdsstore                                          store.png       #2eae62   ROCKNIXDS [app]
++slopetanium                                            slopetanium.png #2eae62   Slopetanium [app]
+ storeapps                                               apps.png        #2eae62   Store
+ 
+ # the rest, by what they are
+@@ -142,3 +142,12 @@ atari5200                                               atari5200.png   #e08a4e
+ dos                                                     dos.png         #8a9144
+ arduboy                                                 arduboy.png     #3d9e9a
+ tic-80                                                  tic-80.png      #e25a5a
 +
 +# Duo Lite's explicit console sprites override the generic hardware categories.
 +3ds,n3ds                            3ds.png           #7f8aaf

@@ -53,12 +53,10 @@
 
 以下补丁需要针对新 UI 重新生成，不能只刷新行号：
 
-- `0004-slopetanium-home-apps.patch`
-- `0005-home-layout.patch`
-- `0006-home-original-one-row.patch`
-- `0007-home-grid-theme.patch`
+- `0004-slopetanium-home-apps.patch`（并入原生应用磁贴、library 与配置调整）
+- `0005-home-layout.patch`（并入 HomeGrid、单行/主题适配与状态栏图标缩放）
 - `0008-top-touchscreen.patch`
-- `0010-status-art-scale.patch`
+- `0009-wifi-roaming.patch`
 - `0011-console-icons.patch`
 
 ## 4. 执行阶段
