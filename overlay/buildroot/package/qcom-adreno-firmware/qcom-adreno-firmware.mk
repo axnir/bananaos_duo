@@ -1,6 +1,9 @@
 QCOM_ADRENO_FIRMWARE_VERSION = 20251011
 QCOM_ADRENO_FIRMWARE_SITE = https://gitlab.com/kernel-firmware/linux-firmware/-/raw/$(QCOM_ADRENO_FIRMWARE_VERSION)/qcom
 QCOM_ADRENO_FIRMWARE_SOURCE = a630_sqe.fw
+# LICENSE.qcom lives at the linux-firmware repo root, not under qcom/ (and the
+# three files are pre-seeded into native-dl from files/ by scripts/build.sh to
+# avoid gitlab.com raw rate-limit 429 responses on CI shared IPs).
 QCOM_ADRENO_FIRMWARE_EXTRA_DOWNLOADS = \
 	https://gitlab.com/kernel-firmware/linux-firmware/-/raw/$(QCOM_ADRENO_FIRMWARE_VERSION)/LICENSE.qcom \
 	$(QCOM_ADRENO_FIRMWARE_SITE)/NOTICE.txt
