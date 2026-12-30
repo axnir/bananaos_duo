@@ -19,6 +19,17 @@ Stable project rules live in [AGENTS.md](../AGENTS.md), not in this snapshot.
   - LSE scanner note: `-mcpu=cortex-a55` (ARMv8.2) emits inline `ldaddal`; `-moutline-atomics` pulls in libgcc `__aarch64_*` helpers with guarded LSE. Both are excluded here so binaries contain no LSE instructions at all. Positive/negative control verified (`a55` `ldaddal` caught, `stlr`/`ldaxr`/`stlxr` not flagged).
 - Still pending for Phase 5/6: full Docker firmware build, on-device emulator validation of all 20 enabled cores, BananaFront on-device check on bottom panel (input/quit/game-panel interaction) and DOSBox Pure gameplay/L3 keyboard/exFAT zip check. Game & Watch stays disabled (P2 metadata/cover bug); Pocket Native and Peel 3DS are not used to replace Citra.
 
+### TODO — BananaFront follow-up (deferred by user on 2026-12-30; do not block stage 5/6)
+
+Current state: BananaFront builds clean for Cortex-A73 (`-mcpu=cortex-a73 -mno-outline-atomics`, 0 LSE instructions), is enabled in defconfig, and `ra_frontend` defaults to `auto` (superseding the earlier temporary `retroarch` default). It runs on the **bottom 1280x960 landscape panel** on Duo (`0012-duolite-bananafront.patch`). Verified so far: cross-build, LSE scan, `--help` execution, and host tests only — no physical-device run yet. Controls mappings (`ra_btn_l2/r2/l3/r3`, `ra_swap_ab`, `ra_swap_xy`) and `AUDIO_REINIT` pipe are handled natively by the BananaFront binary (`src/main.c:571-578,480`, `src/util.c:172`), not by `retroarch-controls-duolite`.
+
+To revisit later:
+- [ ] Top-panel support / explicit `ra_screen = top`: BananaFront's `src/kms.c` does not rotate frames and resets plane rotation to 0, so on Duo's portrait-native top panel (rotated in software by `banana-ui`) picture renders sideways. Today default goes to bottom, but an explicit `ra_screen = top` or `retroarch_panel` configuration can still put it on top unrotated. Decide whether to add rotation support to BananaFront upstream (separate repo/PR decision per AGENTS.md) or clamp/guard screen choice on Duo.
+- [ ] Deduplicate frontend routing logic: `main.cpp` (`gameScreen = useBf` block in patch 0012) reimplements `run-retroarch`'s `BF_SYSTEMS` / `ra_frontend` / hardcore rules in C++; keep one source of truth (e.g. shared helper or launcher-passed screen decision) so future changes to frontend routing or `snes` core choice cannot drift.
+- [ ] On-device behavior checks: confirm which in-game menu opens (`banana_menu` bridge vs BananaFront `menu.c`), `retroarch_panel` game-panel touch tiles over the lease, quit/save-resume (`resume-once` + `--resume-load` + `state_slot` behavior, unlike RetroArch slot `-1`), headphone jack `AUDIO_REINIT`, and A/B swap with non-default `core.<system>`.
+
+
+
 ## Versions and repositories
 
 | Item | Verified state |
