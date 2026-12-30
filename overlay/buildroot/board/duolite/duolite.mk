@@ -57,6 +57,12 @@ define LIBRETRO_MUPEN64PLUS_NEXT_BUILD_CMDS
 		CC="$(TARGET_CC)" CXX="$(TARGET_CXX)" AS="$(TARGET_AS)"
 endef
 
+# fake-08 likewise uses atomics without receiving Buildroot CFLAGS.
+define LIBRETRO_FAKE08_BUILD_CMDS
+	$(TARGET_MAKE_ENV) CFLAGS="-mcpu=cortex-a73 -mno-outline-atomics" CXXFLAGS="-mcpu=cortex-a73 -mno-outline-atomics" \
+		$(MAKE) -C $(@D)/platform/libretro platform=unix CC="$(TARGET_CC)" CXX="$(TARGET_CXX)"
+endef
+
 # Check every shipped core and BananaFront immediately after its own package
 # builds, so an LSE regression fails within minutes instead of after a full build.
 define DUOLITE_CORE_LSE_HOOK

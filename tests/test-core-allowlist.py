@@ -115,6 +115,7 @@ class CoreAllowlistAndSystems(unittest.TestCase):
         # Never inject full TARGET_CFLAGS (large-file macros) into generic make envs.
         self.assertNotIn('TARGET_MAKE_ENV += CFLAGS=', mk)
         self.assertIn('LIBRETRO_MUPEN64PLUS_NEXT_BUILD_CMDS', mk)
+        self.assertIn('LIBRETRO_FAKE08_BUILD_CMDS', mk)
         self.assertIn('POST_BUILD_HOOKS += DUOLITE_CORE_LSE_HOOK', mk)
         self.assertIn('A55_CFLAGS="$(TARGET_CFLAGS) -mcpu=cortex-a73 -mno-outline-atomics -O2"', mk)
         self.assertIn('MAKE_CPUFLAGS="-DPAGESIZE=4096 -mcpu=cortex-a73 -mno-outline-atomics"', mk)
