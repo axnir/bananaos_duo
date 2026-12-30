@@ -34,18 +34,28 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Restore downloads and compiler cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            build/work/native-dl/*/*.tar.*
-            build/work/native-dl/*/*.zip
+            build/work/native-dl
             build/work/native-ccache
-          key: duolite-${{ runner.os }}-${{ hashFiles('sources.json', 'overlay/buildroot/**', 'patches/**') }}
-          restore-keys: duolite-${{ runner.os }}-
+          key: duolite-full-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            duolite-full-v1-
+            duolite-${{ runner.os }}-
       - name: Build, verify and package firmware with corresponding sources
         env:
           JOBS: '4'
+          CCACHE_MAXSIZE: 6G
         run: make release
+      - name: Save downloads and compiler cache even on failure
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            build/work/native-dl
+            build/work/native-ccache
+          key: duolite-full-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload manual-build artifacts
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
