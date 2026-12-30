@@ -1,0 +1,36 @@
+diff --git a/ui/src/main.cpp b/ui/src/main.cpp
+--- a/ui/src/main.cpp
++++ b/ui/src/main.cpp
+@@ -3860,7 +3860,20 @@
+ 			// (or the system's own screen: ra_screen.<system>, top or bottom)
+ 			const std::string screen = own("ra_screen");
+ 			if (screen == "top") gameScreen = 0; else if (screen == "bottom") gameScreen = 1;
+-			else if (launchBoard == "duolite") gameScreen = 0;
++			else if (launchBoard == "duolite")
++			{
++				// BananaFront's KMS backend does not rotate its picture, and Duo's top panel is
++				// portrait-native (rotated by banana-ui in software). Put BananaFront on the
++				// landscape 1280x960 bottom panel; RetroArch rotates its own output on top.
++				const std::string fe = own("ra_frontend");
++				bool bfSys = sd.id == "gb" || sd.id == "gbc" || sd.id == "gba" || sd.id == "megadrive" ||
++					sd.id == "nes" || sd.id == "snes" || sd.id == "pico-8";
++				if (sd.id == "pico-8" && access("/data/roms/pico-8/pico8_64", F_OK) == 0) bfSys = false;
++				const bool notBf = sd.id == "n64" || sd.id == "psx" || sd.id == "gameandwatch";
++				const bool hardcore = getConfValue("/data/retroarch/retroarch.cfg", "cheevos_hardcore_mode_enable", "false") == "true";
++				const bool useBf = !notBf && (fe == "bananafront" || (fe != "retroarch" && bfSys && !hardcore));
++				gameScreen = useBf && access("/usr/bin/bananafront", X_OK) == 0 ? 1 : 0;
++			}
+ 			leaseFd = disp.lease(gameScreen);
+ 			unlink(FIFO);
+ 			unlink("/run/banana/retroarch.log");	// (the last game's: the panel must not read it as this one's)
+diff --git a/system/rootfs/usr/libexec/banana/run-bananafront b/system/rootfs/usr/libexec/banana/run-bananafront
+--- a/system/rootfs/usr/libexec/banana/run-bananafront
++++ b/system/rootfs/usr/libexec/banana/run-bananafront
+@@ -140,6 +140,7 @@
+     exec $BF "$@" < "${BANANA_RA_CMD:-/dev/null}" >&4 2>>$L/bananafront.log
+ fi
+ MON=$(ra_cfg video_monitor_index)
++[ -n "$MON" ] || [ "$(cat /etc/banana/board 2>/dev/null)" != duolite ] || MON=1
+ # (or the system's own screen, ra_screen.<system>)
+ case $BANANA_SYSTEM in ?*) case $(own ra_screen) in top) MON=2 ;; bottom) MON=1 ;; esac ;; esac
+ . /usr/libexec/banana/one-panel

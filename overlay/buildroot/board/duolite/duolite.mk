@@ -42,3 +42,17 @@ DODAKVARTER_POST_PATCH_HOOKS += BANANA_DUOLITE_DODAKVARTER_PLATFORM
 
 # Kryo 260 implements ARMv8.0; do not emit the RG DS Cortex-A55 ARMv8.2 ISA.
 LIBRETRO_BANANANES_MAKE_OPTS += ARCH_FLAGS="-mcpu=cortex-a73" NO_PGO=1
+
+# Upstream recipes tuned for Cortex-A55 emit LSE atomics (e.g. ldaddal), which
+# fault with SIGILL on the Cortex-A73 cores. Rebuild these packages for Cortex-A73.
+define BANANAFRONT_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) device OUT=$(@D)/build/target \
+		CC="$(TARGET_CC)" AR="$(TARGET_AR)" \
+		A55_CFLAGS="$(TARGET_CFLAGS) -mcpu=cortex-a73 -mno-outline-atomics -O2" A55_LDFLAGS="$(TARGET_LDFLAGS)" \
+		A55_DRM_CFLAGS="-I$(STAGING_DIR)/usr/include/libdrm" VERSION=$(BANANAFRONT_VERSION)
+endef
+
+define LIBRETRO_DOSBOX_PURE_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) platform=unix CXX="$(TARGET_CXX)" AR="$(TARGET_AR)" \
+		STRIP="$(TARGET_STRIP)" MAKE_CPUFLAGS="-DPAGESIZE=4096 -mcpu=cortex-a73 -mno-outline-atomics"
+endef

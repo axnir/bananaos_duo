@@ -88,15 +88,19 @@ class CoreAllowlistAndSystems(unittest.TestCase):
             self.assertIn('banananes', cfg['nes']['run'])
 
     def test_allowlist_matches_image_check_and_default_systems(self):
+        import ast
         enabled = enabled_libretro_names()
-        check_src = (OVERLAY / 'tools/duolite/check-image.py').read_text()
-        block = check_src.split("Every native system's default emulator must actually be shipped", 1)[1]
-        block = block.split(']:', 1)[0]
-        packaged = set(re.findall(r"'([a-z0-9_]+)'", block))
+        tree = ast.parse((OVERLAY / 'tools/duolite/check-image.py').read_text())
+        packaged = None
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'core_names' for t in node.targets):
+                packaged = set(ast.literal_eval(node.value))
+        self.assertIsNotNone(packaged)
         self.assertEqual(enabled, packaged, 'defconfig allowlist and check-image.py core list drifted')
         # No unverified new core is enabled by default.
-        for unverified in ('gw', 'fbneo', 'atari800', 'dosbox_pure', 'ardens', 'mesen'):
+        for unverified in ('gw', 'fbneo', 'atari800', 'ardens', 'mesen'):
             self.assertNotIn(unverified, enabled)
+        self.assertIn('dosbox_pure', enabled)
         cfg = configparser.ConfigParser(interpolation=None, strict=True)
         cfg.read_string(self.merged_text())
         for system in cfg.sections():
@@ -104,6 +108,18 @@ class CoreAllowlistAndSystems(unittest.TestCase):
             if cfg[system].get('always', fallback='no') == 'yes' and run.startswith('/usr/libexec/banana/run-retroarch '):
                 with self.subTest(always_system=system):
                     self.assertIn(run.split()[1], enabled)
+
+    def test_cortex_a73_flags_for_bananafront_and_dosbox_pure(self):
+        mk = (OVERLAY / 'buildroot/board/duolite/duolite.mk').read_text()
+        self.assertIn('A55_CFLAGS="$(TARGET_CFLAGS) -mcpu=cortex-a73 -mno-outline-atomics -O2"', mk)
+        self.assertIn('MAKE_CPUFLAGS="-DPAGESIZE=4096 -mcpu=cortex-a73 -mno-outline-atomics"', mk)
+        self.assertNotIn('cortex-a55', mk.replace('do not emit the RG DS Cortex-A55 ARMv8.2 ISA', ''))
+        defconfig = (OVERLAY / 'buildroot/configs/banana_duolite_defconfig').read_text()
+        self.assertIn('BR2_PACKAGE_BANANAFRONT=y', defconfig)
+        # Patch 0012 routes Duo BananaFront to the unrotated landscape bottom panel.
+        patch = (ROOT / 'patches/0012-duolite-bananafront.patch').read_text()
+        self.assertIn('gameScreen = useBf', patch)
+        self.assertIn('MON=1', patch)
 
 
 class RunRetroarchDuoLite(unittest.TestCase):

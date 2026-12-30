@@ -189,7 +189,7 @@ power = config('etc/banana/bananad.conf')
 assert power['led_mode'] == 'charging' and power['fan_profile'] == 'auto'
 assert power['poweroff_after_sleep_minutes'] == '30'
 assert config('etc/banana/settings.conf')['nds_emulator'] == 'bananads'
-assert config('etc/banana/settings.conf')['ra_frontend'] == 'retroarch'
+assert config('etc/banana/settings.conf')['ra_frontend'] == 'auto'
 assert config('etc/banana/settings.conf')['ssh'] == 'on'
 assert config('etc/banana/settings.conf')['bluetooth'] == 'off'
 assert b'blacklist hci_uart' in cat('etc/modprobe.d/duolite-bluetooth.conf')
@@ -205,12 +205,24 @@ assert cat('etc/banana/release').strip() == (source/'buildroot/board/duolite/REL
 assert b'api.github.com/repos/rzrbld/bananaos_duo/releases' in cat('usr/libexec/banana/update')
 print('Packaged native init, networking, logs, executables and power defaults passed')
 
-# Every native system's default emulator must actually be shipped.
-for core in ['gpsp','mgba','gambatte','fceumm','banananes','snes9x','picodrive','vice_x64sc','fuse','pcsx_rearmed','mupen64plus_next','fake08',
-             'citra','ppsspp','flycast','genesis_plus_gx','mame2003_plus','cap32','dolphin']:
-    blob = cat('usr/lib/libretro/' + core + '_libretro.so')
-    assert blob[:4] == b'\x7fELF' and int.from_bytes(blob[18:20], 'little') == 183, core
-print('Native ARM64 emulator cores present')
+# Every native system's default emulator must actually be shipped, and neither cores nor
+# BananaFront may carry ARMv8.1 LSE atomics (the Cortex-A73 cores raise SIGILL on them).
+import re
+core_names = ['gpsp','mgba','gambatte','fceumm','banananes','snes9x','picodrive','vice_x64sc','fuse','pcsx_rearmed','mupen64plus_next','fake08',
+              'citra','ppsspp','flycast','genesis_plus_gx','mame2003_plus','cap32','dolphin','dosbox_pure']
+lse_re = re.compile(r'\t(ldadd|stadd|ldclr|stclr|ldeor|steor|ldset|stset|ldsmax|stsmax|ldsmin|stsmin|ldumax|stumax|ldumin|stumin|swp|cas)[a-z]*\s')
+objdumps = sorted(args.tools.glob('*objdump'))
+assert objdumps, 'cross objdump not found in host tools for LSE scan'
+with tempfile.TemporaryDirectory() as tmp:
+    for name, blob in [(c + '_libretro.so', cat('usr/lib/libretro/' + c + '_libretro.so')) for c in core_names] + \
+                      [('bananafront', cat('usr/bin/bananafront'))]:
+        assert blob[:4] == b'\x7fELF' and int.from_bytes(blob[18:20], 'little') == 183, name
+        elf = Path(tmp) / name
+        elf.write_bytes(blob)
+        listing = subprocess.check_output([str(objdumps[0]), '-d', str(elf)], text=True)
+        bad = [ln for ln in listing.splitlines() if lse_re.search(ln)]
+        assert not bad, f'{name} contains {len(bad)} LSE instructions, e.g. {bad[:2]}'
+print('Native ARM64 emulator cores and BananaFront present, zero LSE instructions')
 
 import configparser
 systems = configparser.ConfigParser(interpolation=None, strict=True)

@@ -39,6 +39,8 @@ The settings changes add all seven systems to **Settings → Other systems → B
 
 **MAME:** the shipped core is MAME 2003-Plus, requiring its matching ROM set.
 
+**BananaFront and DOS (sync branch, pending device validation):** BananaFront is compiled for Cortex-A73 (ARMv8.0, no LSE atomics) and defaults to `ra_frontend = auto` for its supported 2D systems. On Duo Lite BananaFront runs on the 1280×960 bottom panel because the upper panel is portrait-native and rotated by the OS launcher, which BananaFront's KMS output does not do. DOSBox Pure is built with the same Cortex-A73 flags and uses the `roms/dos` shelf. Both passed cross-build and LSE binary scans; on-device input, display and exit checks are still pending.
+
 **PlayStation:** PCSX-ReARMed uses a user-supplied BIOS from `bios/` when available; its HLE fallback has compatibility limits.
 
 Bring-up originally used ROCKNIX as a hardware reference, then moved to native BananaOS Buildroot. Release builds use the port's source recipes, not a repackaged ROCKNIX root filesystem.

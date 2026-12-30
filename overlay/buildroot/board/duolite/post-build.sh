@@ -68,8 +68,8 @@ ln -sfn ../run/resolv.conf "$T/etc/resolv.conf"
 # Initial native image uses the emulator display path already tested on Duo Lite.
 sed -i 's/^ssh *=.*/ssh = on/' "$T/etc/banana/settings.conf"
 sed -i 's/^nds_emulator *=.*/nds_emulator = bananads/' "$T/etc/banana/settings.conf"
-# BananaFront is not built for Duo Lite; its settings route through run-bananafront rather than Duo KMS.
-sed -i 's/^ra_frontend *=.*/ra_frontend = retroarch/' "$T/etc/banana/settings.conf"
+# Auto uses BananaFront (built for Cortex-A73) on its supported 2D systems and RetroArch elsewhere.
+sed -i 's/^ra_frontend *=.*/ra_frontend = auto/' "$T/etc/banana/settings.conf"
 python3 "$HERE/../../../tools/duolite/check-native-root.py" "$T"
 
 # Preserve attribution for the original BananaOS in-game menu renderer.
