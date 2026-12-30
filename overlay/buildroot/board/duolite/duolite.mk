@@ -41,6 +41,11 @@ endef
 DODAKVARTER_POST_PATCH_HOOKS += BANANA_DUOLITE_DODAKVARTER_PLATFORM
 
 # Kryo 260 implements ARMv8.0; do not emit the RG DS Cortex-A55 ARMv8.2 ISA.
+# Bootlin's GCC enables outline-atomics internally by default even with
+# -mcpu=cortex-a73, linking libgcc __aarch64_* helpers that contain LSE opcodes.
+# Disable outline atomics globally for target C/C++ flags (TARGET_CFLAGS and
+# TARGET_CXXFLAGS are recursive and reference TARGET_OPTIMIZATION).
+TARGET_OPTIMIZATION += -mno-outline-atomics
 LIBRETRO_BANANANES_MAKE_OPTS += ARCH_FLAGS="-mcpu=cortex-a73" NO_PGO=1
 
 # Upstream recipes tuned for Cortex-A55 emit LSE atomics (e.g. ldaddal), which
