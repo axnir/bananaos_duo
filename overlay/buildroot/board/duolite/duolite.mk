@@ -43,14 +43,42 @@ DODAKVARTER_POST_PATCH_HOOKS += BANANA_DUOLITE_DODAKVARTER_PLATFORM
 # Kryo 260 implements ARMv8.0; do not emit the RG DS Cortex-A55 ARMv8.2 ISA.
 # Bootlin's GCC enables outline-atomics internally by default even with
 # -mcpu=cortex-a73, linking libgcc __aarch64_* helpers that contain LSE opcodes.
-# Disable outline atomics globally for target C/C++ flags (TARGET_CFLAGS and
-# TARGET_CXXFLAGS are recursive and reference TARGET_OPTIMIZATION).
+# Disable outline atomics in TARGET_CFLAGS/CXXFLAGS (autotools/CMake packages).
+# Do NOT inject full TARGET_CFLAGS into generic-package $(MAKE) environments:
+# its -D_FILE_OFFSET_BITS=64/-D_LARGEFILE64_SOURCE breaks libretro VFS fopen macros.
 TARGET_OPTIMIZATION += -mno-outline-atomics
-# generic-package does not pass CFLAGS/CXXFLAGS to hand-written $(MAKE) recipes;
-# pass them as environment variables before $(MAKE) so Makefiles' CFLAGS += append
-# their own defines to Buildroot's flags instead of dropping them.
-TARGET_MAKE_ENV += CFLAGS="$(TARGET_CFLAGS)" CXXFLAGS="$(TARGET_CXXFLAGS)"
 LIBRETRO_BANANANES_MAKE_OPTS += ARCH_FLAGS="-mcpu=cortex-a73" NO_PGO=1
+
+# mupen64plus-next uses std::atomic in C++ sources and its Makefile reads env
+# CXXFLAGS. Give it only ISA/atomics flags so large-file macros stay untouched.
+define LIBRETRO_MUPEN64PLUS_NEXT_BUILD_CMDS
+	$(TARGET_MAKE_ENV) CFLAGS="-mcpu=cortex-a73 -mno-outline-atomics" CXXFLAGS="-mcpu=cortex-a73 -mno-outline-atomics" \
+		$(MAKE) -C $(@D) platform=unix ARCH=aarch64 WITH_DYNAREC=aarch64 FORCE_GLES3=1 HAVE_PARALLEL_RSP=0 \
+		CC="$(TARGET_CC)" CXX="$(TARGET_CXX)" AS="$(TARGET_AS)"
+endef
+
+# Check every shipped core and BananaFront immediately after its own package
+# builds, so an LSE regression fails within minutes instead of after a full build.
+define DUOLITE_CORE_LSE_HOOK
+	OBJDUMP=$$(ls $(HOST_DIR)/bin/*objdump 2>/dev/null | head -n 1); \
+	test -n "$$OBJDUMP" || { echo "cross objdump missing" >&2; exit 1; }; \
+	python3 $(BR2_EXTERNAL_BANANA_PATH)/../tools/duolite/check-lse.py "$$OBJDUMP" $$(find $(@D) -name '*_libretro.so' -type f)
+endef
+
+define DUOLITE_BF_LSE_HOOK
+	OBJDUMP=$$(ls $(HOST_DIR)/bin/*objdump 2>/dev/null | head -n 1); \
+	test -n "$$OBJDUMP" || { echo "cross objdump missing" >&2; exit 1; }; \
+	python3 $(BR2_EXTERNAL_BANANA_PATH)/../tools/duolite/check-lse.py "$$OBJDUMP" $(@D)/build/target/bananafront
+endef
+
+DUOLITE_LSE_CORE_PACKAGES := \
+	LIBRETRO_GPSP LIBRETRO_MGBA LIBRETRO_GAMBATTE LIBRETRO_FCEUMM LIBRETRO_BANANANES \
+	LIBRETRO_SNES9X LIBRETRO_PICODRIVE LIBRETRO_VICE LIBRETRO_FUSE LIBRETRO_PCSX_REARMED \
+	LIBRETRO_MUPEN64PLUS_NEXT LIBRETRO_FAKE08 LIBRETRO_CITRA LIBRETRO_PPSSPP LIBRETRO_FLYCAST \
+	LIBRETRO_GENESIS_PLUS_GX LIBRETRO_MAME2003_PLUS LIBRETRO_CAP32 LIBRETRO_DOLPHIN LIBRETRO_DOSBOX_PURE
+
+$(foreach pkg,$(DUOLITE_LSE_CORE_PACKAGES),$(eval $(pkg)_POST_BUILD_HOOKS += DUOLITE_CORE_LSE_HOOK))
+BANANAFRONT_POST_BUILD_HOOKS += DUOLITE_BF_LSE_HOOK
 
 # Upstream recipes tuned for Cortex-A55 emit LSE atomics (e.g. ldaddal), which
 # fault with SIGILL on the Cortex-A73 cores. Rebuild these packages for Cortex-A73.

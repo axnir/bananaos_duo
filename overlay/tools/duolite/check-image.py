@@ -214,6 +214,7 @@ lse_re = re.compile(r'\t(ldadd|stadd|ldclr|stclr|ldeor|steor|ldset|stset|ldsmax|
 objdumps = sorted(args.tools.glob('*objdump'))
 assert objdumps, 'cross objdump not found in host tools for LSE scan'
 with tempfile.TemporaryDirectory() as tmp:
+    lse_failures = []
     for name, blob in [(c + '_libretro.so', cat('usr/lib/libretro/' + c + '_libretro.so')) for c in core_names] + \
                       [('bananafront', cat('usr/bin/bananafront'))]:
         assert blob[:4] == b'\x7fELF' and int.from_bytes(blob[18:20], 'little') == 183, name
@@ -221,7 +222,9 @@ with tempfile.TemporaryDirectory() as tmp:
         elf.write_bytes(blob)
         listing = subprocess.check_output([str(objdumps[0]), '-d', str(elf)], text=True)
         bad = [ln for ln in listing.splitlines() if lse_re.search(ln)]
-        assert not bad, f'{name} contains {len(bad)} LSE instructions, e.g. {bad[:2]}'
+        if bad:
+            lse_failures.append(f'{name}: {len(bad)} LSE instructions, e.g. {bad[:2]}')
+    assert not lse_failures, 'LSE instructions found: ' + '; '.join(lse_failures)
 print('Native ARM64 emulator cores and BananaFront present, zero LSE instructions')
 
 import configparser

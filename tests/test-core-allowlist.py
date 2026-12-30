@@ -112,7 +112,10 @@ class CoreAllowlistAndSystems(unittest.TestCase):
     def test_cortex_a73_flags_for_bananafront_and_dosbox_pure(self):
         mk = (OVERLAY / 'buildroot/board/duolite/duolite.mk').read_text()
         self.assertIn('TARGET_OPTIMIZATION += -mno-outline-atomics', mk)
-        self.assertIn('TARGET_MAKE_ENV += CFLAGS="$(TARGET_CFLAGS)" CXXFLAGS="$(TARGET_CXXFLAGS)"', mk)
+        # Never inject full TARGET_CFLAGS (large-file macros) into generic make envs.
+        self.assertNotIn('TARGET_MAKE_ENV += CFLAGS=', mk)
+        self.assertIn('LIBRETRO_MUPEN64PLUS_NEXT_BUILD_CMDS', mk)
+        self.assertIn('POST_BUILD_HOOKS += DUOLITE_CORE_LSE_HOOK', mk)
         self.assertIn('A55_CFLAGS="$(TARGET_CFLAGS) -mcpu=cortex-a73 -mno-outline-atomics -O2"', mk)
         self.assertIn('MAKE_CPUFLAGS="-DPAGESIZE=4096 -mcpu=cortex-a73 -mno-outline-atomics"', mk)
         self.assertNotIn('cortex-a55', mk.replace('do not emit the RG DS Cortex-A55 ARMv8.2 ISA', ''))
