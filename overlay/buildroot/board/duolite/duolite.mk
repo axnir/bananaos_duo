@@ -46,6 +46,10 @@ DODAKVARTER_POST_PATCH_HOOKS += BANANA_DUOLITE_DODAKVARTER_PLATFORM
 # Disable outline atomics globally for target C/C++ flags (TARGET_CFLAGS and
 # TARGET_CXXFLAGS are recursive and reference TARGET_OPTIMIZATION).
 TARGET_OPTIMIZATION += -mno-outline-atomics
+# generic-package does not pass CFLAGS/CXXFLAGS to hand-written $(MAKE) recipes;
+# pass them as environment variables before $(MAKE) so Makefiles' CFLAGS += append
+# their own defines to Buildroot's flags instead of dropping them.
+TARGET_MAKE_ENV += CFLAGS="$(TARGET_CFLAGS)" CXXFLAGS="$(TARGET_CXXFLAGS)"
 LIBRETRO_BANANANES_MAKE_OPTS += ARCH_FLAGS="-mcpu=cortex-a73" NO_PGO=1
 
 # Upstream recipes tuned for Cortex-A55 emit LSE atomics (e.g. ldaddal), which
