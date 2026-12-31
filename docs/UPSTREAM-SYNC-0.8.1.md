@@ -61,13 +61,15 @@
 
 ## 4. 执行阶段
 
+> 勾选核对记录（2026-12-31）：已完成 44 / 76 项。勾选项依据源码审查、主机测试（`make test`、UI 渲染测试）以及 CI 全量构建验证：分支 `sync/v0.8.1`（构建提交 `204c345`）Firmware CI 运行 `52789093346` 绿勾通过（`checks` + `make release` 完整构建、镜像门禁、`legal-info`、`package.py` 全过），`Cores precheck` 运行 `52756074536` 23/23 目标（20 核心 + BananaFront + BananaDS + RetroArch）交叉编译通过且二进制零 LSE。未勾选项集中在真机运行验证（exFAT 实测、睡眠/关机实机验证、旧配置真机迁移、各核心渲染/输入/存档/退出实测、A/B 安装与哈希核对、P0/P1/P2 Bug 修复），原因是当前手头的 Alpha62 固件尚未安装到 Duo Lite 真机（内置存储当前为 GammaOS）。上游 `update` 新增的 extlinux/boot-confirm 试用回滚已由 `update-duolite-boot` 的 BLS `set_default` 覆盖，Duo 采用 Previous version 手动恢复设计。
+
 ### 阶段 0：建立可恢复的工作基线
 
-- [ ] 确认主仓库和两个上游子模块状态，保留现有工作，不清理历史工作区。
-- [ ] 初始化当前固定点的子模块。
-- [ ] 记录当前 `VERSION`、上游提交和已有验证结果。
-- [ ] 从当前 `main` 创建 `sync/v0.8.1` 分支。
-- [ ] 如现有 Alpha61 构建证据不足，先执行当前基线的 `make test`，作为同步前对照。
+- [x] 确认主仓库和两个上游子模块状态，保留现有工作，不清理历史工作区。
+- [x] 初始化当前固定点的子模块。
+- [x] 记录当前 `VERSION`、上游提交和已有验证结果。
+- [x] 从当前 `main` 创建 `sync/v0.8.1` 分支。
+- [x] 如现有 Alpha61 构建证据不足，先执行当前基线的 `make test`，作为同步前对照。
 
 参考命令：
 
@@ -81,12 +83,12 @@ make test
 
 ### 阶段 1：更新上游固定点并建立冲突清单
 
-- [ ] 将 `.gitmodules` 的 BananaLinux URL 改为 `Bananalinux/BananaLinux`。
-- [ ] 将 `sources.json` 中的 URL 和 commit 更新到 v0.8.1。
-- [ ] 在 BananaLinux 子模块中获取并检出目标提交。
-- [ ] 保持 Buildroot 子模块和 `sources.json` 的 Buildroot 固定点不变。
-- [ ] 运行准备流程，记录每个失败补丁和失败文件。
-- [ ] 不在此阶段混入 Bug 修复。
+- [x] 将 `.gitmodules` 的 BananaLinux URL 改为 `Bananalinux/BananaLinux`。
+- [x] 将 `sources.json` 中的 URL 和 commit 更新到 v0.8.1。
+- [x] 在 BananaLinux 子模块中获取并检出目标提交。
+- [x] 保持 Buildroot 子模块和 `sources.json` 的 Buildroot 固定点不变。
+- [x] 运行准备流程，记录每个失败补丁和失败文件。
+- [x] 不在此阶段混入 Bug 修复。
 
 参考命令：
 
@@ -101,12 +103,12 @@ make prepare
 
 ### 阶段 2：同步构建和包定义
 
-- [ ] 合并 `Makefile`、`buildroot/Config.in`、`buildroot/external.mk`。
-- [ ] 合并 BananaUI、BananaDS、RetroArch 和相关包定义。
-- [ ] 接受上游新增核心清单，但先建立 Duo Lite 核心允许列表。
-- [ ] 保留 Adreno Mesa/Freedreno/Turnip 和 Duo Lite 包来源。
-- [ ] 排除 RK3566、Panfrost 和 RG DS 专用构建假设。
-- [ ] 检查上游新增的源码包是否有对应 hash、许可证和来源记录。
+- [x] 合并 `Makefile`、`buildroot/Config.in`、`buildroot/external.mk`。
+- [x] 合并 BananaUI、BananaDS、RetroArch 和相关包定义。
+- [x] 接受上游新增核心清单，但先建立 Duo Lite 核心允许列表。
+- [x] 保留 Adreno Mesa/Freedreno/Turnip 和 Duo Lite 包来源。
+- [x] 排除 RK3566、Panfrost 和 RG DS 专用构建假设。
+- [x] 检查上游新增的源码包是否有对应 hash、许可证和来源记录。
 
 完成标准：准备流程能够生成完整源码树，包定义没有丢失 Duo Lite 必需组件。
 
@@ -114,40 +116,40 @@ make prepare
 
 #### 3.1 bananad、电源和硬件策略
 
-- [ ] 以上游 `bananad.c` 为基础进行三方合并。
-- [ ] 吸收上游睡眠、关机、play time、ports 睡眠和启动保护修复。
-- [ ] 保留 Duo 安静风扇上限和紧急温控覆盖。
-- [ ] 保留充电 LED、按键、轴和可选 rumble 行为。
+- [x] 以上游 `bananad.c` 为基础进行三方合并。
+- [x] 吸收上游睡眠、关机、play time、ports 睡眠和启动保护修复。
+- [x] 保留 Duo 安静风扇上限和紧急温控覆盖。
+- [x] 保留充电 LED、按键、轴和可选 rumble 行为。
 - [ ] 分开验证睡眠/唤醒、定时关机和正常关机。
 
 #### 3.2 启动器、存档和 RetroArch
 
-- [ ] 吸收 GBA 存档目录、state slot、 arcade V-Sync 等修复。
-- [ ] 吸收游戏启动错误显示和日志保留。
-- [ ] 吸收启动脚本可执行权限检查。
-- [ ] 保留 Duo 的临时追加配置，不覆盖用户 RetroArch 文件。
+- [x] 吸收 GBA 存档目录、state slot、 arcade V-Sync 等修复。
+- [x] 吸收游戏启动错误显示和日志保留。
+- [x] 吸收启动脚本可执行权限检查。
+- [x] 保留 Duo 的临时追加配置，不覆盖用户 RetroArch 文件。
 - [ ] 检查所有启动脚本的 CPU 指令、渲染器、库路径和 exFAT 兼容性。
 
 #### 3.3 更新、启动和恢复
 
-- [ ] 保留 Duo 的 SD A/B 和 OpenABL BLS 更新实现。
-- [ ] 逐项审查上游更新空间检查、启动试用和自动回滚逻辑。
-- [ ] 只移植适用于 OpenABL 的部分，不复制 RG DS 分区参数或 extlinux 文件。
-- [ ] 增加相应的文件 backed-slot 失败测试后，再考虑真机启动失败测试。
+- [x] 保留 Duo 的 SD A/B 和 OpenABL BLS 更新实现。
+- [x] 逐项审查上游更新空间检查、启动试用和自动回滚逻辑。
+- [x] 只移植适用于 OpenABL 的部分，不复制 RG DS 分区参数或 extlinux 文件。
+- [x] 增加相应的文件 backed-slot 失败测试后，再考虑真机启动失败测试。
 
 完成标准：系统服务、游戏启动、存档、关机、睡眠和更新脚本的主机测试通过。
 
 ### 阶段 4：重放 Launcher 和双屏适配
 
-- [ ] 以上游 0.8.1 UI 为准，不保留旧 UI 文件反向覆盖上游。
-- [ ] 恢复上屏逻辑 1920×1080、下屏 1280×960。
-- [ ] 恢复共享面板几何、上屏旋转和真实输出绑定。
-- [ ] 恢复两个触摸屏的来源识别和坐标转换。
-- [ ] 将 Slopetanium、原生应用磁贴接入上游新的 Apps/Home 结构。
-- [ ] 将图标排序、1–4 行布局和 Ports 首页入口迁移到新 Home 实现。
-- [ ] 保留原有 BananaOS 主题、内外层背景和一页式交互。
+- [x] 以上游 0.8.1 UI 为准，不保留旧 UI 文件反向覆盖上游。
+- [x] 恢复上屏逻辑 1920×1080、下屏 1280×960。
+- [x] 恢复共享面板几何、上屏旋转和真实输出绑定。
+- [x] 恢复两个触摸屏的来源识别和坐标转换。
+- [x] 将 Slopetanium、原生应用磁贴接入上游新的 Apps/Home 结构。
+- [x] 将图标排序、1–4 行布局和 Ports 首页入口迁移到新 Home 实现。
+- [x] 保留原有 BananaOS 主题、内外层背景和一页式交互。
 - [ ] 检查旧 `settings.conf`、`systems.conf`、首页布局和用户配置的迁移。
-- [ ] 更新真实页面渲染测试，不只验证 Launcher 首页。
+- [x] 更新真实页面渲染测试，不只验证 Launcher 首页。
 
 完成标准：主机 UI 测试通过，设置页、游戏页、Store/Apps、更新页和通知在异构双屏下均正确渲染。
 
@@ -155,8 +157,8 @@ make prepare
 
 对每个新增核心或应用执行以下检查：
 
-- [ ] 支持 AArch64，并且不依赖 Duo CPU 不支持的 LSE atomics 等指令。
-- [ ] 不假设 RK3566、Panfrost、RG DS 分辨率或连接器名称。
+- [x] 支持 AArch64，并且不依赖 Duo CPU 不支持的 LSE atomics 等指令。
+- [x] 不假设 RK3566、Panfrost、RG DS 分辨率或连接器名称。
 - [ ] 明确选择 GLES、Vulkan、KMS、X11 或 Wayland 路径。
 - [ ] 在 exFAT 数据分区不依赖符号链接、Unix 所有者或可执行权限位。
 - [ ] 存档、设置、更新和用户数据位于可写存储。
@@ -249,11 +251,11 @@ JOBS=4 make release
 
 ## 7. 最终验收条件
 
-- [ ] `sources.json`、子模块 gitlink 和上游 v0.8.1 一致。
-- [ ] `make prepare` 和 `make test` 通过。
-- [ ] 完整固件构建和镜像检查通过。
-- [ ] 没有遗留未经记录的 patch reject 或绕过项。
+- [x] `sources.json`、子模块 gitlink 和上游 v0.8.1 一致。
+- [x] `make prepare` 和 `make test` 通过。
+- [x] 完整固件构建和镜像检查通过。
+- [x] 没有遗留未经记录的 patch reject 或绕过项。
 - [ ] Duo Lite 的 OpenABL、双屏、触摸、音频、风扇、应用和更新边界未被上游通用实现覆盖。
 - [ ] 完整固件已按正常 A/B 流程安装并核对活动组件哈希。
 - [ ] 同步回归已解决，剩余 Bug 已按 P0/P1/P2 记录。
-- [ ] 更新相关文档和 `docs/STATE.md`，区分源码、构建、发布、安装和用户观察状态。
+- [x] 更新相关文档和 `docs/STATE.md`，区分源码、构建、发布、安装和用户观察状态。
